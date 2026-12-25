@@ -115,6 +115,7 @@
   .bar div[hidden]{display:none;} #timeKeys[hidden] + div{margin-left:auto;}
   #stock{font-weight:400;color:var(--sun);min-width:1ch;}
   .keys small{display:none;font-size:11px;color:var(--sun);}
+  body[data-mode=play] .keys{grid-template-columns:repeat(4,minmax(0,1fr)) 5px minmax(0,1fr);}
   body[data-mode=play] .keys button{height:58px;grid-template-rows:22px 14px 12px;}
   body[data-mode=play] .keys small{display:block;}
   body[data-mode=play] .keys button.dear small{opacity:.45;}
@@ -190,8 +191,8 @@
       <button type="button" id="jupiterBtn" aria-pressed="false"><i data-icon="planet"></i>Jupiter<small><span class="cost">100</span><i data-icon="lock"></i></small></button>
       <button type="button" id="moonBtn" aria-label="Add a moon"><i data-icon="moon"></i>Moon<small><span class="cost">10</span><i data-icon="lock"></i></small></button>
       <button type="button" id="iceBtn" aria-pressed="false"><i data-icon="ice"></i>Ice<small><span class="cost"></span><i data-icon="lock"></i></small></button>
-      <button type="button" id="launchBtn" aria-pressed="false" aria-label="Launch speed, now 1 times. Tap for 2 times"><b>1x</b>Launch<small><span class="cost"></span><i data-icon="lock"></i></small></button>
-      <button type="button" id="flipBtn" aria-label="Flip orbit. Next one goes anticlockwise"><i data-icon="orbit"></i>Flip<small><span class="cost"></span><i data-icon="lock"></i></small></button>
+      <button type="button" class="free" id="launchBtn" aria-pressed="false" aria-label="Launch speed, now 1 times. Tap for 2 times"><b>1x</b>Launch<small><span class="cost"></span><i data-icon="lock"></i></small></button>
+      <button type="button" class="free" id="flipBtn" aria-label="Flip orbit. Next one goes anticlockwise"><i data-icon="orbit"></i>Flip<small><span class="cost"></span><i data-icon="lock"></i></small></button>
     </div>
     <div class="more">
       <button type="button" class="menuKey" id="menuBtn" aria-label="Menu"><i data-icon="menu"></i></button>
@@ -804,7 +805,8 @@ function addMoon(){
     let gap = 1e9; for (const p of pixels) gap = Math.min(gap, (p.x-x)**2+(p.y-y)**2);
     if (gap > clear){ clear = gap; t = c; }
   }
-  spawnMoon(a, orbit, u, t, spin, { ice: iceMode, colors: iceMode ? ICE : MOON });
+  const way = mode !== 'play' ? spin : (a.x-sun.x)*a.vy - (a.y-sun.y)*a.vx < 0 ? -1 : 1;   // in the game, the same way as its planet
+  spawnMoon(a, orbit, u, t, way, { ice: iceMode, colors: iceMode ? ICE : MOON });
   moonShown = { host: a.id, a: orbit, left: 130 };
   updateCount();
   return true;
@@ -838,7 +840,7 @@ function kick(dt){
     // neighbours at a sensible distance are left in peace. Moons feel what their planet does.
     const who = host || own, planet = who.m >= PIXEL_MASS*10 || known.has(who.id) || worlds.has(who.id);
     if (!p.dust) for (const w of wells){   // dust answers only to the star
-      if (w.id === p.clumpId || (host && w.id === host.id)) continue;
+      if (w.id === p.clumpId || (host && w.id === host.id) || (p.home && p.home.id === w.id)) continue;   // a caught pixel is already being brought in
       const mine = moons.get(w.id);
       if (mine && (mine.host === p.clumpId || (host && mine.host === host.id))) continue; // sibling moons leave each other be
       const wx = w.x-at.x, wy = w.y-at.y, d = Math.max(Math.sqrt(wx*wx+wy*wy), w.R, 8);
@@ -1454,7 +1456,7 @@ function steer(){
     // Not for anything already living close in: that is left to cook.
     const low = sun.edge*(sun.hole ? 3.4 : 1.15) + a.R*0.6, outside = r > sun.zone.warm*1.25*sun.far + a.R*0.6;
     const dips = outside && a.m > PIXEL_MASS*6 && r > low && v*v/2 + sunPotential(r) - sunPotential(low) > (r*vt)**2/(2*low*low);
-    if (divers.has(a.id)) continue;
+    if (mode === 'play' || divers.has(a.id)) continue;   // in the game a shot flies exactly as it was aimed
     if ((dips || (outside && Math.abs(vt) < ideal*0.45)) && v < ideal*1.5){
       const want = (vt < 0 ? -1 : 1)*ideal, k = dips ? 0.06 : 0.045;
       a.dx = -uy*(want-vt)*k; a.dy = ux*(want-vt)*k;
@@ -1765,7 +1767,7 @@ function leanAt(r){
   // never so far in that it crosses into somewhere it wasn't put: the melting zone, the place ice boils off, or too near a pair or a hole
   const near = sun.twin ? sun.sep*2.6 : sun.hole ? sun.edge*4.5 : iceMode && r > z.evap ? z.evap*1.002 : r > z.melt+wide ? z.melt*1.02+wide : sun.edge*1.3+wide;
   const most = Math.max(0, Math.min(1-near/r, MAP_EDGE/r-1));
-  return Math.sign(lean)*Math.min(Math.abs(lean)*(planetKind === 'jupiter' || mode === 'play' ? 0.5 : 1), most);   // giants keep nearer to round, like ours
+  return Math.sign(lean)*Math.min(Math.abs(lean)*(planetKind === 'jupiter' ? 0.5 : 1), most);   // giants keep nearer to round, like ours
 }
 // drop a body into orbit through the tapped point
 // An Earth dropped within a finger's width of 1 AU goes exactly there, so its year is a year.
@@ -1776,17 +1778,19 @@ function aimed(world){
   return planetKind === 'earth' && Math.abs(r-AU) < Math.min(9/effZoom(), AU*0.12) ? { x: sun.x+dx/r*home, y: sun.y+dy/r*home } : world;
 }
 function launchSpeed(r){ return Math.min(MAX_SPEED*0.94, idealCircularSpeedAt(r)*launch)*spin; }
-function spawnOrbitalPixel(world){
-  world = aimed(world);
+function spawnOrbitalPixel(world, shot){   // shot: the speed it leaves at, when it has been aimed by hand
+  if (!shot) world = aimed(world);
   const rx = world.x - sun.x, ry = world.y - sun.y, r = Math.max(1, Math.hypot(rx, ry)), v = launchSpeed(r);
   // the fast ones race round near where you dropped them, a little wider
-  const reach = launch > 1 ? Math.max(r*1.25, sun.view*0.9) : 0;
+  const reach = shot ? MAP_EDGE : launch > 1 ? Math.max(r*1.25, sun.view*0.9) : 0;
   const kind = KINDS[planetKind], look = kind && !iceMode ? { colors: WORLDS[planetKind], belts: kind.belts } : {};
-  const e = leanAt(r), on = v*Math.sqrt(1-e*e), out = Math.abs(v)*e; lean = rollLean();
-  const p = spawnBody(world.x, world.y, rx/r*out - ry/r*on, ry/r*out + rx/r*on, tapScale(), { ice: iceMode, reach, ...look });
-  if (p && launch < 1) divers.add(p.clumpId);
-  if (p && kind){ worlds.set(p.clumpId, planetKind); clocks.set(p.clumpId, EARTH.spin/kind.day*spin); }
+  const e = shot ? 0 : leanAt(r), on = v*Math.sqrt(1-e*e), out = Math.abs(v)*e; lean = rollLean();
+  const go = shot || { vx: rx/r*out - ry/r*on, vy: ry/r*out + rx/r*on };
+  const p = spawnBody(world.x, world.y, go.vx, go.vy, tapScale(), { ice: iceMode, reach, ...look });
+  if (p && !shot && launch < 1) divers.add(p.clumpId);
+  if (p && kind){ worlds.set(p.clumpId, planetKind); clocks.set(p.clumpId, EARTH.spin/kind.day*(shot ? Math.sign(rx*go.vy - ry*go.vx) || 1 : spin)); }
   updateCount();
+  return p;
 }
 
 // --- input: one finger always pans the camera; two fingers (or the wheel)
@@ -1795,6 +1799,7 @@ function spawnOrbitalPixel(world){
 const pointers = new Map(); // pointerId -> local {x,y}
 let panLast = null;
 let pinchStartDist = null, pinchStartZoom = 1, pinchAnchorWorld = null;
+let aim = null;          // in the game: { id, loc, to, world }, where the finger went down and where it is now
 let tapCandidate = null; // {loc, world, t} — cleared the moment it stops looking like a tap
 
 const TAP_MAX_DIST = 10, TAP_MAX_TIME = 350;
@@ -1805,7 +1810,7 @@ canvas.addEventListener('pointerdown', (e) => {
   pointers.set(e.pointerId, loc);
 
   if (pointers.size === 2){
-    panLast = null; tapCandidate = null; tapPreview = null;
+    panLast = null; tapCandidate = null; tapPreview = null; aim = null;
     const pts = [...pointers.values()];
     pinchStartDist = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y) || 1;
     pinchStartZoom = camZoom;
@@ -1814,7 +1819,11 @@ canvas.addEventListener('pointerdown', (e) => {
   } else if (pointers.size === 1){
     panLast = loc;
     const world = screenToWorld(loc);
-    tapCandidate = { loc, world, t: performance.now(), feed: feedAt(world) };
+    if (mode === 'play'){ // one finger aims; two fingers, or the mouse's other button, move the view
+      if (!e.button){ panLast = null; aim = { id: e.pointerId, loc, to: loc, world }; }
+      return;
+    }
+    tapCandidate = { loc, world, t: performance.now() };
     tapPreview = world;
   }
 });
@@ -1835,8 +1844,9 @@ canvas.addEventListener('pointermove', (e) => {
     camCenter.y = pinchAnchorWorld.y - (mid.y - H/2)/ez;
     return;
   }
+  if (aim && aim.id === e.pointerId){ aim.to = loc; return; }
   if (panLast){
-    const ez = effZoom();
+    const ez = effZoom(); if (mode === 'play') follow = null;
     camCenter.x -= (loc.x - panLast.x)/ez;
     camCenter.y -= (loc.y - panLast.y)/ez;
     panLast = loc;
@@ -1854,17 +1864,18 @@ function endPointer(e){
 }
 
 canvas.addEventListener('pointerup', (e) => {
+  if (aim && aim.id === e.pointerId){ aim.to = toLocal(e); letGo(); }
   if (tapCandidate && performance.now() - tapCandidate.t <= TAP_MAX_TIME){
-    if (mode !== 'play') spawnOrbitalPixel(tapCandidate.world);
-    if (mode !== 'play' || buyDrop(tapCandidate)) openBuild(false);   // clear the view to watch it go
+    spawnOrbitalPixel(tapCandidate.world); openBuild(false);   // clear the view to watch it go
   }
   tapCandidate = null; tapPreview = null;
   endPointer(e);
 });
 canvas.addEventListener('pointercancel', (e) => {
   endPointer(e);
-  panLast = null; tapCandidate = null; tapPreview = null;
+  panLast = null; tapCandidate = null; tapPreview = null; aim = null;
 });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 // mouse wheel zoom, anchored at the cursor (mainly for desktop testing)
 canvas.addEventListener('wheel', (e) => {
@@ -1983,6 +1994,7 @@ function ride(){
   if (follow.z){ z *= Math.pow(follow.z/z, calm ? 1 : 0.12); if (Math.abs(Math.log(follow.z/z)) < 0.004){ z = follow.z; follow.z = 0; } }
   lookAt({ x: x/m+follow.ox, y: y/m+follow.oy, z });
   if (tapCandidate) tapPreview = tapCandidate.world = screenToWorld(tapCandidate.loc);
+  if (aim) aim.world = screenToWorld(aim.loc);
 }
 function clampZoom(z){ return Math.min(CAM_ZOOM_MAX, Math.max(Math.min(W, skyHeight())/2/(MAP_EDGE*1.12*ZOOM), z)); }   // zooming out stops once the whole map is in view
 const skyOffset = ez => (skyHeight()/2 - H/2)/ez;     // from the screen's centre to the sky's
@@ -2040,8 +2052,9 @@ document.getElementById('launchBtn').addEventListener('click', ()=>{ launch = LA
 document.getElementById('iceBtn').addEventListener('click', ()=>{ iceMode = !iceMode; paintBuild(); });
 document.getElementById('moonBtn').addEventListener('click', ()=>{
   if (mode !== 'play') return addMoon();
-  if (stock < PRICE.moon) return refuse('moonBtn', 'Not enough pixels');
-  if (addMoon()){ stock -= PRICE.moon; paintGame(); }
+  const cost = costOf('moon');
+  if (stock < cost) return refuse('moonBtn', 'Not enough pixels');
+  if (addMoon()){ stock -= cost; bought.moon = (bought.moon||0)+1; paintGame(); }
 });
 document.getElementById('flipBtn').addEventListener('click', ()=>{ spin = -spin; flipShown = 130; paintBuild(); });
 document.getElementById('starSelect').addEventListener('change', (e)=>{ setStar(e.target.value); });
@@ -2594,14 +2607,13 @@ function draw(now){
     const h = clumpInfo().get(moonShown.host);
     if (h) orbitArrows(moonShown.a, ez, Math.min(1, moonShown.left/40)*0.7, h);
   }
-  if (tapPreview && tapCandidate && tapCandidate.feed) drawFeed(tapCandidate.feed, ez);
-  else if (tapPreview){
+  if (aim) drawAim(ez); else if (ghost) drawGhost(ez);
+  if (tapPreview){
     // the orbit a tap here would create, which way round, and the body's real size
     const at = aimed(tapPreview);
     if (launch < 1) fallPath(at, ez); else {
       const dx = at.x-sun.x, dy = at.y-sun.y, r = Math.hypot(dx, dy), e = leanAt(r), k = Math.abs(e);
-      const hot = mode === 'play' && r*(1-k) < tooClose();   // this one wouldn't last
-      orbitArrows(r, ez, 0.6, sun, k, Math.atan2(dy, dx) - spin*Math.sign(e)*Math.acos(-k), hot ? '#ff6a4a' : undefined);
+      orbitArrows(r, ez, 0.6, sun, k, Math.atan2(dy, dx) - spin*Math.sign(e)*Math.acos(-k));
     }
     ctx.fillStyle = iceMode ? '#cdeafc' : '#eef0fb'; ctx.globalAlpha = 0.85;
     ctx.beginPath(); ctx.arc(at.x, at.y, Math.max(2/ez, bodyRadius(unitsFor(tapScale()))), 0, Math.PI*2); ctx.fill();
@@ -2623,9 +2635,9 @@ function fallPath(at, ez){
   placeTwins(steps+fine); ctx.globalAlpha = 1;
 }
 // a dotted ring with chevrons travelling the way the next body will go
-function orbitArrows(mid, ez, alpha, c = sun, e = 0, peri = 0, ink = '#eef0fb'){   // e, peri: how stretched, and which way the nearest point lies
+function orbitArrows(mid, ez, alpha, c = sun, e = 0, peri = 0){   // e, peri: how stretched, and which way the nearest point lies
   const far = a => mid*(1-e*e)/(1+e*Math.cos(a-peri)); let r = mid;
-  ctx.fillStyle = ink;
+  ctx.fillStyle = '#eef0fb';
   const chev = r*ez > 45 ? 6 : 3; // fewer arrows on a small ring
   const s = 2/ez, n = Math.max(12, Math.min(160, Math.round(r*6.283/(9/ez))));
   ctx.globalAlpha = alpha*0.55;
@@ -2660,13 +2672,15 @@ function paintYears(){
 }
 
 // ---------------------------------------------------------------- the game --
-// Play is the same sky with a purse. Pixels drip in, each tap spends one, and a
+// Play is the same sky with a purse. Pixels drip in, each shot spends one, and a
 // body that grows to a planet pays out and unlocks the next tool. Hold enough
 // planets steady at once and the next star opens.
 const STAGES = [['yellow',3],['orange',3],['red',4],['brown',4],['white',5],['blue',5],['twin',5],['rgiant',6],['bsuper',6],['rsuper',7],['wdwarf',7],['neutron',8],['hole',8]];
-const UNLOCKS = [['ice','Ice',1],['moon','Moon',2],['time','Speed',3],['flip','Flip',4],['earth','Earth',6],['jupiter','Jupiter',8],['launch','Launch',10]];   // after this many planets, over the whole game
-const PRICE = { rock: 1, earth: 20, jupiter: 100, moon: 10 };
-const DRIP = 2, PURSE = 6, BONUS = 10;      // pixels a second, pixels to start a star with, and pixels for each new planet
+const UNLOCKS = [['ice','Ice',1],['moon','Moon',3],['time','Speed',5],['earth','Earth',8],['jupiter','Jupiter',12]];   // after this many planets, over the whole game
+const PRICE = { rock: 1, earth: 20, jupiter: 100, moon: 10 }, DEARER = { rock: 0, earth: 10, jupiter: 50, moon: 5 };   // each one bought makes the next on that star cost more
+let bought = {};
+const costOf = kind => PRICE[kind] + DEARER[kind]*(bought[kind]||0);
+const DRIP = 1, PURSE = 6, BONUS = 8;      // pixels a second, pixels to start a star with, and pixels for each new planet
 const menu = document.getElementById('menu'), $ = id => document.getElementById(id);
 
 // progress and settings are kept in this browser only
@@ -2675,17 +2689,18 @@ try { const was = JSON.parse(localStorage.getItem('solar-sim')) || {}; for (cons
 save.stage = Math.max(0, Math.min(STAGES.length-1, Math.floor(save.stage) || 0)); save.made = Math.max(0, Math.floor(save.made) || 0);
 const keep = () => { try { localStorage.setItem('solar-sim', JSON.stringify(save)); } catch {} };
 
-// nearer than this a world melts, is pulled apart by the tide, or (round a pair of stars) can't keep a steady orbit
-const tooClose = () => Math.max(sun.zone.melt*sun.far, 200*Math.cbrt(sun.mass*sun.lapse**2), sun.twin ? sun.sep*2.4 : 0);
+// nearer than this a world is kept too hot to ever set, is pulled apart by the tide, or (round a pair of stars) can't keep a steady orbit
+const tooClose = () => Math.max((sun.zone.melt + 0.82*(sun.zone.warm-sun.zone.melt))*sun.far, 200*Math.cbrt(sun.mass*sun.lapse**2), sun.twin ? sun.sep*2.4 : 0);
 
 let level = save.stage, stock = PURSE, rate = DRIP, heldFor = 0, won = false, lastFed = 0;
 const has = tool => mode !== 'play' || save.made >= UNLOCKS.find(u => u[0] === tool)[2];
 const steadyOnes = () => [...planets.values()].filter(p => !p.lost);
 
+const playView = () => Math.min(MAP_EDGE*0.95, Math.max(sun.view*(sun.dense ? 1.15 : 0.75), 2.4*tooClose()));   // close in, but with plenty of room outside the danger zone
 function startStar(again){
   const [kind, goal] = STAGES[level];
-  setStar(kind, false); reset(); fitZoom(sun.view*(sun.pair ? 0.95 : sun.dense ? 1.15 : 0.75));   // a little closer than the sandbox starts
-  stock = PURSE; heldFor = 0; lastFed = 0; $('won').hidden = $('toast').hidden = true;
+  setStar(kind, false); reset(); fitZoom(playView());
+  stock = PURSE; bought = {}; heldFor = 0; lastFed = 0; $('won').hidden = $('toast').hidden = true; aim = ghost = null; idle = 0;
   won = !!again && won;
   $('stageName').textContent = STARS[kind].name;
   if (!again){
@@ -2696,26 +2711,38 @@ function startStar(again){
 }
 $('chapter').addEventListener('animationend', e => { e.currentTarget.hidden = true; });
 
-// fed pixels on their way in keep heading for the body they were meant for
+// A loose pixel that drifts close to a body, at close to the same speed, is caught
+// and drawn in. A well matched shot leaves the body's orbit alone; a careless one shoves it.
+const catchRange = () => 0.12*playView(), catchSpeed = r => 0.4*idealCircularSpeedAt(r);
 function bringHome(k){
   let info = null;
-  for (const p of pixels) if (p.home){
-    const a = (info = info || clumpInfo()).get(p.home.id);
-    if (!a || p.clumpId === p.home.id || (p.home.left -= k) < 0){ p.home = null; continue; }
-    const dx = a.x-p.x, dy = a.y-p.y, d = Math.hypot(dx, dy) || 1, v = 1.8 + Math.min(60, d)/40, hold = Math.min(1, 0.3*k);
-    const ax = (a.vx + dx/d*v - p.vx)*hold, ay = (a.vy + dy/d*v - p.vy)*hold;
-    p.vx += ax; p.vy += ay; recoil(a, ax*p.mass, ay*p.mass);
+  for (const p of pixels) if (p.shot){
+    info = info || clumpInfo();
+    if (p.clumpId !== p.shot){ // it has landed; the drift that brought it in is not passed on
+      const h = p.home, a = info.get(p.clumpId); if (h && a && a.id === h.id && h.ux !== undefined) nudge(a, -h.ux*p.mass/a.m, -h.uy*p.mass/a.m);
+      p.shot = 0; p.home = null; continue;
+    }
+    if (!p.home) for (const a of info.values()){
+      if (a.id === p.clumpId || a.dust || moons.has(a.id) || a.m < p.mass*0.99 || (a.m < p.mass*1.01 && a.id > p.clumpId)) continue;
+      if (Math.hypot(a.x-p.x, a.y-p.y) - a.R < catchRange() && Math.hypot(a.vx-p.vx, a.vy-p.vy) < catchSpeed(Math.hypot(a.x-sun.x, a.y-sun.y))){ // caught: the worse it was matched, the bigger the shove (half what it would really be, to be kind)
+        p.home = { id: a.id, left: 400 }; const f = 0.5*p.mass/(a.m+p.mass); nudge(a, (p.vx-a.vx)*f, (p.vy-a.vy)*f); break;
+      }
+    }
+    if (!p.home) continue;
+    const a = info.get(p.home.id);
+    if (!a || a.id === p.clumpId || (p.home.left -= k) < 0){ p.home = null; continue; }
+    const dx = a.x-p.x, dy = a.y-p.y, d = Math.hypot(dx, dy) || 1, v = 1.4 + d/22, hold = Math.min(1, 0.25*k);
+    p.vx += (a.vx + dx/d*v - p.vx)*hold; p.vy += (a.vy + dy/d*v - p.vy)*hold;
+    p.home.ux = p.vx-a.vx; p.home.uy = p.vy-a.vy;
   }
 }
-// The body is drawn to its pixel exactly as hard as the pixel is to it. So however
-// many are fed in from one side, it stays on the orbit it was given.
-function recoil(a, mx, my){ for (const q of pixels) if (q.clumpId === a.id){ q.vx -= mx/a.m; q.vy -= my/a.m; } }
+function nudge(a, x, y){ for (const q of pixels) if (q.clumpId === a.id){ q.vx += x; q.vy += y; } }
 // k frames' worth of income, payouts and progress
 function playOn(k){
   bringHome(k);
   const held = steadyOnes(), ids = new Set(held.map(p => p.id));
-  rate = DRIP; for (const p of held) rate += p.a.m > PIXEL_MASS*80 ? 2 : 0.5;
-  for (const m of moons.values()) if (ids.has(m.host)) rate += 0.25;
+  rate = DRIP; for (const p of held) rate += p.a.m > PIXEL_MASS*80 ? 1 : 0.2;
+  for (const m of moons.values()) if (ids.has(m.host)) rate += 0.1;
   stock = Math.min(999, stock + rate*k/60);
   for (const p of held) if (!p.paid){
     p.paid = true; stock += BONUS; save.made++; keep();
@@ -2728,7 +2755,7 @@ function playOn(k){
 }
 let toastFor = 0;
 function unlocked([tool, name]){
-  const t = $('toast'), icon = { ice:'ice', moon:'moon', flip:'orbit', earth:'earth', jupiter:'planet' }[tool], from = icon && $('tray').querySelector('.i-' + icon);
+  const t = $('toast'), icon = { ice:'ice', moon:'moon', earth:'earth', jupiter:'planet' }[tool], from = icon && $('tray').querySelector('.i-' + icon);
   t.replaceChildren(...(from ? [from.cloneNode(true)] : []), name + ' unlocked'); t.hidden = false;
   $('say').textContent = name + ' unlocked';
   clearTimeout(toastFor); toastFor = setTimeout(()=>{ t.hidden = true; }, 3200);
@@ -2740,35 +2767,90 @@ function paintGame(){
   if (!on) return;
   if ($('stock').textContent !== String(n)) $('stock').textContent = n;
   $('rateLabel').textContent = '+' + (+rate.toFixed(2)) + ' a second';
-  for (const k in PRICE) $(k + 'Btn').classList.toggle('dear', stock < PRICE[k]);
+  for (const k in PRICE){ const c = costOf(k), b = $(k + 'Btn'), t = b.querySelector('.cost'); b.classList.toggle('dear', stock < c); if (t.textContent !== String(c)) t.textContent = c; }
   $('nextKey').hidden = !won; $('stageName').hidden = won;
 }
 
-// ---- spending: a tap on open sky starts something new; a tap on or right beside a body feeds it
-function feedAt(world){
-  if (mode !== 'play' || planetKind || launch !== 1) return 0;
-  let best = 0, near = 26/effZoom();
-  for (const a of clumpInfo().values()){
-    const d = Math.hypot(a.x-world.x, a.y-world.y) - a.R;
-    if (d < near && !a.dust && !moons.has(a.id)){ near = d; best = a.id; }
-  }
-  return best;
+// ---- launching: press where it should start, pull back and let go. The further you
+// pull the faster it leaves, and it goes the opposite way to the pull.
+const PULL = 80, PULL_MAX = 124, PULL_MIN = 12;   // on screen: the pull that gives a round orbit's speed, the longest that counts, and the least (less is a change of mind)
+function shotNow(){
+  const dx = aim.loc.x-aim.to.x, dy = aim.loc.y-aim.to.y, d = Math.hypot(dx, dy), { x, y } = aim.world, r = Math.hypot(x-sun.x, y-sun.y);
+  if (d < PULL_MIN || r < sun.edge*1.05 || r > MAP_EDGE) return null;
+  const v = Math.min(MAX_SPEED*0.94, Math.min(d, PULL_MAX)/PULL*idealCircularSpeedAt(r));
+  return { x, y, vx: dx/d*v, vy: dy/d*v };
 }
-function buyDrop(tap){
-  const price = PRICE[planetKind || 'rock'], before = pixels.length;
-  if (stock < price){ refuse('buildBtn', 'Not enough pixels'); return false; }
-  const a = tap.feed && clumpInfo().get(tap.feed);
-  if (a){ // set down gently: it keeps pace with the body and drifts in from the side you tapped
-    let dx = tap.world.x-a.x, dy = tap.world.y-a.y, d = Math.hypot(dx, dy);
-    if (d < 0.01){ dx = 0; dy = -1; d = 1; }
-    const from = Math.max(a.R + PX*1.5, Math.min(d, a.R + 36)), v = 1.6 + (from-a.R)/40, ux = dx/d, uy = dy/d;
-    const p = spawnBody(a.x+ux*from, a.y+uy*from, a.vx-ux*v, a.vy-uy*v, 1, { ice: iceMode });
-    if (p){ p.home = { id: a.id, left: 150 }; recoil(a, -ux*v*p.mass, -uy*v*p.mass); }   // and steers itself in, so a good tap always lands
-    lastFed = a.id; updateCount();
-  } else { spawnOrbitalPixel(tap.world); lastFed = pixels.length ? pixels[pixels.length-1].clumpId : 0; }
-  if (pixels.length === before){ refuse('buildBtn', 'Space is full'); return false; }
-  stock -= price; paintGame();
-  return true;
+// Fly the shot ahead of time, along with everything it might meet: up to one lap,
+// or until it is caught, falls in or leaves.
+function foresee(s){
+  const path = [s.x, s.y], others = [], rock = !planetKind, near = tooClose();
+  if (rock) for (const a of clumpInfo().values()) if (!a.dust && !moons.has(a.id)) others.push({ id: a.id, R: a.R, x: a.x, y: a.y, vx: a.vx, vy: a.vy });
+  const pull = (o, t) => { const g = starPull(o.x, o.y); o.vx += g[0]*t; o.vy += g[1]*t; };
+  const glideOn = (o, t) => { pull(o, t/2); o.x += o.vx*t; o.y += o.vy*t; pull(o, t/2); };
+  const p = { ...s }; let lo = 1e9, hi = 0, turned = 0, when = steps+fine, caught = 0, fate = '';
+  for (let k=0;k<520;k++){
+    const rx = p.x-sun.x, ry = p.y-sun.y, r = Math.hypot(rx, ry);
+    lo = Math.min(lo, r); hi = Math.max(hi, r);
+    if (nearStar(p.x, p.y).r < sun.r){ fate = 'burnt'; break; }
+    if (r > MAP_EDGE){ fate = 'gone'; break; }
+    const met = others.find(o => Math.hypot(o.x-p.x, o.y-p.y) - o.R < catchRange() && Math.hypot(o.vx-p.vx, o.vy-p.vy) < catchSpeed(Math.hypot(o.x-sun.x, o.y-sun.y)));
+    if (met){ caught = met.id; break; }
+    if (turned > 6.283) break;
+    const t = 0.03*r/idealCircularSpeedAt(r); placeTwins(when += t/(DT*SUB));
+    glideOn(p, t);
+    for (const o of others){ const q = Math.hypot(o.x-sun.x, o.y-sun.y) || 1, n = Math.min(12, Math.ceil(t/(0.08*q/idealCircularSpeedAt(q)))); for (let j=0;j<n;j++) glideOn(o, t/n); }
+    const nx = p.x-sun.x, ny = p.y-sun.y; turned += Math.abs(rx*ny-ry*nx)/(r*Math.hypot(nx, ny));
+    path.push(p.x, p.y);
+  }
+  placeTwins(steps+fine);
+  return { path, caught, doomed: !caught && (!!fate || lo < near || hi > lo*3.5) };   // too stretched to count as a planet's orbit is no good either
+}
+function letGo(){
+  const s = shotNow(), at = aim.world; aim = null;
+  if (!s){ ghost = { x: at.x, y: at.y, t: 0 }; return; }   // only a tap: show how it is done
+  const kind = planetKind || 'rock', price = costOf(kind);
+  if (stock < price) return refuse('buildBtn', 'Not enough pixels');
+  const { caught } = foresee(s); placeTwins(clock());
+  const p = spawnOrbitalPixel(s, s);
+  if (!p) return refuse('buildBtn', 'Space is full');
+  if (!planetKind){ p.shot = p.clumpId; lastFed = caught || p.clumpId; }
+  stock -= price; bought[kind] = (bought[kind]||0)+1; idle = -1; ghost = null; openBuild(false); paintGame();
+}
+const dots = (x0, y0, x1, y1, gap, size) => { const d = Math.hypot(x1-x0, y1-y0), n = Math.floor(d/gap); for (let k=1;k<=n;k++) ctx.fillRect(x0+(x1-x0)*k*gap/d-size/2, y0+(y1-y0)*k*gap/d-size/2, size, size); };
+function drawAim(ez){
+  const s = shotNow(), u = 1/ez, { x, y } = aim.world, dot = Math.max(3*u, bodyRadius(unitsFor(tapScale()))*2);
+  if (s){
+    const { path, caught, doomed } = foresee(s), poor = stock < costOf(planetKind || 'rock') ? 0.35 : 1;
+    ctx.fillStyle = doomed ? '#ff6a4a' : '#eef0fb';
+    let run = 0; const n = path.length/2;
+    for (let k=1;k<n;k++){
+      run += Math.hypot(path[k*2]-path[k*2-2], path[k*2+1]-path[k*2-1]);
+      if (run >= 8*u){ run = 0; ctx.globalAlpha = (0.75-0.45*k/n)*poor; ctx.fillRect(path[k*2]-u, path[k*2+1]-u, 2*u, 2*u); }
+    }
+    if (caught) drawFeed(caught, ez);
+    // the pull itself, with a mark where it gives exactly a round orbit's speed
+    const dx = (aim.to.x-aim.loc.x), dy = (aim.to.y-aim.loc.y), d = Math.hypot(dx, dy), l = Math.min(d, PULL_MAX), ux = dx/d, uy = dy/d;
+    ctx.fillStyle = '#ffc845'; ctx.globalAlpha = 0.85; dots(x, y, x+ux*l*u, y+uy*l*u, 5*u, 2*u);
+    ctx.globalAlpha = l >= PULL-2 ? 1 : 0.4; ctx.fillRect(x+ux*PULL*u-2.5*u, y+uy*PULL*u-2.5*u, 5*u, 5*u);
+  }
+  ctx.globalAlpha = 1; ctx.fillStyle = iceMode ? '#cdeafc' : '#eef0fb'; ctx.fillRect(x-dot/2, y-dot/2, dot, dot);
+}
+// A tap does nothing on its own, so it gets a silent demonstration: a pull, a let-go,
+// and away. It also plays by itself until the very first shot.
+let ghost = null, idle = 0;   // idle: seconds without a shot on this star, or -1 after one
+function moveGhost(k){
+  if (ghost && (ghost.t += k/60) > 2.1) ghost = null;
+  if (idle >= 0 && !save.made && !aim && !ghost && (idle += k/60) > 3.2){ const r = 0.62*Math.min(W/2/effZoom(), sun.view); idle = 1.6; ghost = { x: sun.x+r*0.8, y: sun.y-r*0.6, t: 0 }; }
+}
+function drawGhost(ez){
+  const { x, y, t } = ghost, u = 1/ez, rx = x-sun.x, ry = y-sun.y, r = Math.hypot(rx, ry) || 1, tx = -ry/r, ty = rx/r;   // it sets off anticlockwise, so the pull is clockwise
+  const ease = f => f*f*(3-2*f), pull = ease(Math.max(0, Math.min(1, (t-0.25)/0.7)))*PULL*u, away = Math.max(0, t-1.15), a = away ? Math.max(0, 1-away/0.95) : Math.min(1, t*5);
+  const g = Math.atan2(ry, rx) - away*1.3;
+  if (!away){
+    ctx.fillStyle = '#ffc845'; ctx.globalAlpha = 0.6*a; dots(x, y, x+tx*pull, y+ty*pull, 5*u, 2*u);
+    ctx.strokeStyle = '#eef0fb'; ctx.lineWidth = 1.5*u; ctx.beginPath(); ctx.arc(x+tx*pull, y+ty*pull, 11*u, 0, 6.283); ctx.stroke();
+  }
+  ctx.globalAlpha = 0.9*a; ctx.fillStyle = '#eef0fb'; ctx.fillRect(sun.x+Math.cos(g)*r-2*u, sun.y+Math.sin(g)*r-2*u, 4*u, 4*u); ctx.globalAlpha = 1;
 }
 // From far off a world is smaller than a dot of light, which is no good in a game,
 // so anything too small to see gets a marker: a few pixels, more for a planet.
@@ -2789,12 +2871,12 @@ function drawGrowing(ez){
   ctx.fillStyle = '#c9cdea';
   for (const a of [...info.values()].sort((p, q) => q.m-p.m)){
     const u = a.m/PIXEL_MASS;
-    if (a.dust || moons.has(a.id) || worlds.has(a.id) || planets.has(a.id) || (u < 2.5 && a.id !== lastFed)) continue;
+    if (a.dust || moons.has(a.id) || planets.has(a.id) || (u < 2.5 && a.id !== lastFed && !worlds.has(a.id))) continue;
     if (done.length > 7) break;
     if (done.some(b => Math.abs(b.x-a.x)*ez < 40 && Math.abs(b.y-a.y)*ez < 14)) continue;
     done.push(a); const o = laps.get(a.id);
     ctx.globalAlpha = 0.62;
-    label(u < PLANET_SIZE ? Math.max(1, Math.floor(u+0.01)) + '/' + PLANET_SIZE : o && o.solid >= 0.9 ? 'settling' : 'cooling', a.x, a.y+Math.max(a.R, 2/ez)+5/ez, 12, 'top');
+    label(u < PLANET_SIZE && !worlds.has(a.id) ? Math.max(1, Math.floor(u+0.01)) + '/' + PLANET_SIZE : o && o.solid >= 0.9 ? 'settling' : Math.hypot(a.x-sun.x, a.y-sun.y) < tooClose() ? 'too hot' : 'cooling', a.x, a.y+Math.max(a.R, 2/ez)+5/ez, 12, 'top');
   }
   ctx.globalAlpha = 1;
 }
@@ -2887,8 +2969,10 @@ function loop(now){
   for (const p of planets.values()) if (p.shown) p.shown--;
   if (ticks%12 === 0) paintBoard();
   const inMenu = !menu.hidden, go = mode === 'menu' ? 0.45 : paused || inMenu ? 0 : pace;
-  if (go) advance(k*go);
-  if (go && mode === 'play') playOn(k*go);
+  const calmly = aim ? 0.25 : 1;            // time slows right down, income and all, while you line up a shot
+  if (go) advance(k*go*calmly);
+  if (go && mode === 'play') playOn(k*go*calmly);
+  if (mode === 'play' && !inMenu) moveGhost(k);
   if (zoomHeld) zoomBy(zoomHeld > 0 ? 1.03 : 1/1.03);
   if (mode === 'menu') openingShot(k); else glide();
   show(now);
