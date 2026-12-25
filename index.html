@@ -104,14 +104,17 @@
   .card dd{margin:0;padding-right:8px;color:var(--lit);white-space:nowrap;}
   .clock{height:36px;margin:0;padding:0 6px;display:flex;align-items:center;gap:6px;white-space:nowrap;}
   .clock b{font-weight:400;color:var(--lit);}
-  .more .menuKey{width:36px;height:36px;flex:none;}
+  .corner{display:flex;}
+  .corner button{width:38px;height:36px;display:grid;place-items:center;border:0;margin:0;padding:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  .corner button svg{opacity:.7;} .corner button:active svg{opacity:1;}
+  .corner button:focus-visible{outline:2px solid var(--lit);outline-offset:-4px;}
   .count{flex:1 1 0;min-width:0;height:36px;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:flex-end;}   /* with no room for the count it wraps out of sight */
   .count::before{content:"";width:1px;height:36px;}
   .count span{height:36px;line-height:36px;}
   .panel #resetBtn{flex:none;}
   /* the game: the same controls, with prices, locks and a purse */
   body[data-mode=play] .free,body:not([data-mode=play]) .game{display:none!important;}
-  body.in-menu .top,body.in-menu .panel{visibility:hidden;}
+  body.in-menu :is(.top,.panel,.won,.chapter){visibility:hidden;}
   .bar div[hidden]{display:none;} #timeKeys[hidden] + div{margin-left:auto;}
   #stock{font-weight:400;color:var(--sun);min-width:1ch;}
   .keys small{display:none;font-size:11px;color:var(--sun);}
@@ -145,12 +148,25 @@
   .big:focus-visible{outline:2px solid var(--sun-hi);outline-offset:-5px;} .big.main:focus-visible{outline-color:#2b1503;}
   /* the opening: the sky plays behind it */
   .menu{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 20px max(9vh,calc(24px + var(--safe-bottom)));text-shadow:0 0 8px #03040a,0 0 3px #03040a;}
-  body:not([data-mode=menu]) .menu{background:rgb(3 4 10/.74);}
+  body:not([data-mode=menu]) .menu{background:rgb(3 4 10/.78);justify-content:center;padding-bottom:20px;}
+  body:not([data-mode=menu]) .menu[data-panel=levels]{background:rgb(3 4 10/.92);}
+  .menu section{display:contents;}
+  .menu h2{margin:0;font-weight:400;font-size:36px;line-height:1.1;color:var(--sun-hi);}
+  .menu .sub{margin:4px 0 0;font-size:15px;opacity:.7;} .menu .sub:empty{display:none;}
+  .menu h2 ~ nav,.menu form{margin-top:20px;}
+  .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:min(336px,100%);margin:14px 0 8px;text-shadow:none;}
+  .levels button{position:relative;display:grid;grid-template-rows:1fr 18px;place-items:center;height:clamp(62px,11.4vh,82px);border:0;margin:0;padding:3px 2px 4px;background:none;clip-path:var(--notch);color:rgb(226 229 246/.8);font:400 12px/1 "Pixelify Sans",ui-monospace,monospace;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  .levels button:last-child{grid-column:2;}
+  .levels canvas{width:39px;height:39px;image-rendering:pixelated;}
+  .levels button:active{background:rgb(70 61 140/.7);}
+  .levels .now{background:rgb(255 200 69/.14);color:var(--sun);}
+  .levels .i-tick{position:absolute;top:8px;right:14px;}
+  .levels button:disabled{opacity:.32;cursor:default;background:none;}
+  .levels button:focus-visible{outline:2px solid var(--sun-hi);outline-offset:-4px;}
   .menu h1{margin:0;font-weight:400;font-size:19px;line-height:1.2;}
   .menu h1 b{display:block;font-weight:400;font-size:clamp(50px,16vw,68px);line-height:1;color:var(--sun-hi);}
   .menu p{margin:10px 0 26px;max-width:30ch;text-wrap:balance;color:rgb(226 229 246/.86);}
   .menu nav,.menu form{width:min(230px,100%);display:grid;gap:8px;text-shadow:none;}
-  .menu form{margin:0;}
   .big[role=switch]{display:flex;align-items:center;justify-content:space-between;font-size:17px;}
   .big[role=switch]::after{content:"Off";opacity:.55;} .big[role=switch][aria-checked=true]::after{content:"On";opacity:1;color:var(--sun);}
   .menu.opening h1,.menu.opening p,.menu.opening nav{animation:dawn .9s both;} .menu.opening h1{animation-delay:.7s;} .menu.opening p{animation-delay:1.2s;} .menu.opening nav{animation-delay:1.6s;}
@@ -158,6 +174,8 @@
   @media(max-width:400px){body[data-mode=play] #buildBtn.extra .word{display:none}}
   @media(max-width:374px){body[data-mode=play] #buildBtn.timed .word,#resetBtn span{display:none}}
   @media(max-height:520px){.chapter{top:6%}.menu{align-items:flex-end;justify-content:center;text-align:left;padding:16px max(7vw,env(safe-area-inset-right,0px)) 16px 45vw}.menu h1,.menu p{width:min(300px,100%)}.menu nav,.menu form{width:min(300px,100%)}.menu p{margin:6px 0 14px;max-width:none}.menu h1 b{font-size:46px}.menu .big{height:42px}.won{bottom:58px;left:auto;right:8px;transform:none}}
+  @media(max-height:520px){body:not([data-mode=menu]) .menu{padding:12px 20px;align-items:center;text-align:center}body:not([data-mode=menu]) .menu nav,body:not([data-mode=menu]) .menu form{grid-template-columns:1fr 1fr;width:min(420px,100%)}.menu h2{font-size:28px}.menu h2 ~ nav,.menu form{margin-top:12px}.levels{grid-template-columns:repeat(7,minmax(0,1fr));width:min(680px,100%);margin:8px 0 4px}.levels button{height:76px;font-size:11px}.levels button:last-child{grid-column:auto}}
+  @media(max-width:350px){.clock span{display:none}.menu .big{height:42px}}
   @media(max-width:350px){.bar{gap:4px}.bar div button{width:34px}.panel #buildBtn{padding:0 8px 0 6px;gap:5px}#buildBtn.extra .word{display:none}.panel .keys button{font-size:11px}}
   @media(max-height:520px){.panel{margin-right:0;max-width:390px}}
 </style>
@@ -167,7 +185,7 @@
     <div class="card" id="card" hidden><button type="button" id="cardName" aria-label="Stop following"><span></span><i data-icon="close"></i></button><dl></dl></div>
     <ol id="planetList"></ol>
   </section>
-  <p class="clock" role="timer" aria-label="Time passed"><b id="years">0.0</b>Earth years</p>
+  <div class="corner"><p class="clock" role="timer" aria-label="Time passed"><b id="years">0.0</b><span>Earth years</span></p><button type="button" id="menuBtn" aria-label="Menu"><i data-icon="menu"></i></button></div>
 </div>
 <p class="say" id="say" aria-live="polite"></p>
 <div class="panel" id="panel">
@@ -195,7 +213,6 @@
       <button type="button" class="free" id="flipBtn" aria-label="Flip orbit. Next one goes anticlockwise"><i data-icon="orbit"></i>Flip<small><span class="cost"></span><i data-icon="lock"></i></small></button>
     </div>
     <div class="more">
-      <button type="button" class="menuKey" id="menuBtn" aria-label="Menu"><i data-icon="menu"></i></button>
       <span class="game" id="stageName"></span><button type="button" class="game" id="nextKey" hidden>Next star</button>
       <div class="pick free"><span id="starName" aria-hidden="true">Sun</span><i data-icon="tiny"></i><select id="starSelect" aria-label="Star type">
         <optgroup label="Small and cool"><option value="brown">Brown dwarf</option><option value="red">Red dwarf</option><option value="orange">Orange dwarf</option></optgroup>
@@ -207,7 +224,7 @@
         <option value="" selected>Scenes</option><option value="solar">Solar system</option><option value="asteroids">Asteroid belt</option><option value="binary">Binary star</option>
       </select></div>
       <div class="count"><span id="countLabel" class="free">0 pixels</span><span id="rateLabel" class="game"></span></div>
-      <button type="button" id="resetBtn"><i data-icon="reset"></i><span>Reset</span></button>
+      <button type="button" class="free" id="resetBtn"><i data-icon="reset"></i><span>Reset</span></button>
     </div>
   </div>
   <div class="toast" id="toast" hidden></div>
@@ -219,21 +236,42 @@
   <button type="button" class="big main" id="nextBtn"></button>
   <button type="button" class="big bare" id="stayBtn">Stay</button>
 </section>
-<main class="menu opening" id="menu">
-  <h1>Welcome to <b>Solar Sim</b></h1>
-  <p>Can you build your way to galactic stability?</p>
-  <nav id="menuKeys">
-    <button type="button" class="big main" id="playBtn">Play</button>
-    <button type="button" class="big" id="sandboxBtn">Sandbox</button>
-    <button type="button" class="big" id="settingsBtn">Settings</button>
-  </nav>
-  <form id="settings" aria-label="Settings" hidden>
-    <button type="button" class="big" role="switch" id="rulerSet">Ruler</button>
-    <button type="button" class="big" role="switch" id="namesSet">Name tags</button>
-    <button type="button" class="big" role="switch" id="calmSet">Calm effects</button>
-    <button type="button" class="big" id="eraseBtn">Erase progress</button>
-    <button type="button" class="big bare" id="backBtn">Back</button>
-  </form>
+<main class="menu opening" id="menu" data-panel="home">
+  <section data-panel="home">
+    <h1>Welcome to <b>Solar Sim</b></h1>
+    <p>Can you build your way to galactic stability?</p>
+    <nav>
+      <button type="button" class="big main" id="playBtn">Play</button>
+      <button type="button" class="big" id="sandboxBtn">Sandbox</button>
+      <button type="button" class="big" data-open="settings">Settings</button>
+    </nav>
+  </section>
+  <section data-panel="pause" hidden>
+    <h2 id="pauseName"></h2>
+    <p class="sub" id="pauseSub"></p>
+    <nav>
+      <button type="button" class="big main" id="continueBtn">Continue</button>
+      <button type="button" class="big" id="restartBtn">Restart</button>
+      <button type="button" class="big" id="levelsBtn" data-open="levels">Levels</button>
+      <button type="button" class="big" data-open="settings">Settings</button>
+      <button type="button" class="big" data-open="home">Main menu</button>
+    </nav>
+  </section>
+  <section data-panel="levels" hidden>
+    <h2>Levels</h2>
+    <div class="levels" id="levels"></div>
+    <button type="button" class="big bare" data-open="back">Back</button>
+  </section>
+  <section data-panel="settings" hidden>
+    <h2>Settings</h2>
+    <form aria-label="Settings">
+      <button type="button" class="big" role="switch" id="rulerSet">Ruler</button>
+      <button type="button" class="big" role="switch" id="namesSet">Name tags</button>
+      <button type="button" class="big" role="switch" id="calmSet">Calm effects</button>
+      <button type="button" class="big" id="eraseBtn">Erase progress</button>
+      <button type="button" class="big bare" data-open="back">Back</button>
+    </form>
+  </section>
 </main>
 
 <script type="module">
@@ -242,6 +280,7 @@ const ICON_INK = { o:'#ff9a3c', y:'#ffd65a', w:'#fff6cf', r:'#d9552b', b:'#6fc3f
 const ICONS = {
   tiny:['lllll','.lll.','..l..'],
   menu:['lllllll','.......','lllllll','.......','lllllll'],
+  tick:['......yy','.....yy.','yy..yy..','.yyyy...','..yy....'],
   lock:['.lll.','l...l','lllll','lllll','lllll'],
   rock:['...hhm...','.hhhmmm..','hhmhhmmj.','hhhhmmmmj','hmhhmmjmj','.mmmmmmj.','..mmjjj..'],
   ringed:['...ggg...','..ggggg..','l.ggggg.l','lllllllll','..ggggg..','...ggg...'],
@@ -258,12 +297,13 @@ const ICONS = {
   orbit:['...cccccc...','..cc....cc..','.cc......cc.','.c...yy...c.','.c..yyoo..c.','.c..yyoo.lll','.cc..oo...l.','..cc........','...ccccc....'],
   reset:['...llll..l','..ll..llll','.ll....lll','.l....llll','.l........','.l......l.','.ll....ll.','..ll..ll..','...llll...'],
 };
-for (const el of document.querySelectorAll('[data-icon]')){
-  const rows = ICONS[el.dataset.icon], w = rows[0].length, h = rows.length;
+function icon(name){
+  const rows = ICONS[name], w = rows[0].length, h = rows.length;
   let rects = '';
   rows.forEach((row,y)=>[...row].forEach((c,x)=>{ if (ICON_INK[c]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${ICON_INK[c]}"/>`; }));
-  el.outerHTML = `<svg class="px i-${el.dataset.icon}" aria-hidden="true" width="${w*2}" height="${h*2}" viewBox="0 0 ${w} ${h}">${rects}</svg>`;
+  return `<svg class="px i-${name}" aria-hidden="true" width="${w*2}" height="${h*2}" viewBox="0 0 ${w} ${h}">${rects}</svg>`;
 }
+for (const el of document.querySelectorAll('[data-icon]')) el.outerHTML = icon(el.dataset.icon);
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
@@ -2053,7 +2093,7 @@ for (const t of ['pointerdown','wheel']) canvas.addEventListener(t, ()=>{ camGoa
 const buildBtn = document.getElementById('buildBtn'), tray = document.getElementById('tray');
 function openBuild(on){ tray.hidden = !on; buildBtn.setAttribute('aria-expanded', String(on)); }
 buildBtn.addEventListener('click', ()=> openBuild(tray.hidden));
-addEventListener('keydown', e => { if (e.key === 'Escape' && !tray.hidden){ openBuild(false); buildBtn.focus(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !tray.hidden){ e.preventDefault(); openBuild(false); buildBtn.focus(); } });
 // folded away, the key still shows what the next tap will drop
 function paintBuild(){
   buildBtn.dataset.kind = planetKind || 'rock'; buildBtn.toggleAttribute('data-ice', iceMode);
@@ -2070,7 +2110,7 @@ function paintBuild(){
   paintGame();
 }
 document.getElementById('rockBtn').addEventListener('click', ()=>{ planetKind = null; paintBuild(); });
-document.getElementById('resetBtn').addEventListener('click', ()=> mode === 'play' ? startStar(true) : reset());
+document.getElementById('resetBtn').addEventListener('click', reset);
 for (const k in KINDS) document.getElementById(k + 'Btn').addEventListener('click', ()=>{ // one or the other, or tap again for neither
   planetKind = planetKind === k ? null : k; paintBuild();
 });
@@ -2710,9 +2750,10 @@ const DRIP = 1, PURSE = 6, BONUS = 8, FULL = 150;      // pixels a second, pixel
 const menu = document.getElementById('menu'), $ = id => document.getElementById(id);
 
 // progress and settings are kept in this browser only
-const save = { stage: 0, made: 0, ruler: true, names: true, calm: false };
+const save = { stage: 0, best: 0, made: 0, ruler: true, names: true, calm: false };
 try { const was = JSON.parse(localStorage.getItem('solar-sim')) || {}; for (const k in save) if (typeof was[k] === typeof save[k]) save[k] = was[k]; } catch {}
 save.stage = Math.max(0, Math.min(STAGES.length-1, Math.floor(save.stage) || 0)); save.made = Math.max(0, Math.floor(save.made) || 0);
+save.best = Math.max(save.stage, Math.min(STAGES.length, Math.floor(save.best) || 0));   // stars beaten so far, so also the furthest one open
 const keep = () => { try { localStorage.setItem('solar-sim', JSON.stringify(save)); } catch {} };
 
 // nearer than this a world is kept too hot to ever set, is pulled apart by the tide, or (round a pair of stars) can't keep a steady orbit
@@ -2723,16 +2764,14 @@ const has = tool => mode !== 'play' || save.made >= UNLOCKS.find(u => u[0] === t
 const steadyOnes = () => [...planets.values()].filter(p => !p.lost);
 
 const playView = () => Math.min(MAP_EDGE*0.95, Math.max(sun.view*(sun.dense ? 1.15 : 0.75), 2.4*tooClose()));   // close in, but with plenty of room outside the danger zone
-function startStar(again){
+function startStar(){
   const [kind, goal] = STAGES[level];
   setStar(kind, false); reset(); fitZoom(playView());
   stock = PURSE; bought = {}; heldFor = 0; lastFed = 0; $('won').hidden = $('toast').hidden = true; aim = ghost = null; idle = 0;
-  won = !!again && won;
+  won = false; save.stage = level; keep();
   $('stageName').textContent = STARS[kind].name;
-  if (!again){
-    const c = $('chapter'); c.hidden = true; void c.offsetWidth;
-    c.firstElementChild.textContent = STARS[kind].name; c.lastElementChild.textContent = 'Hold ' + goal + ' planets'; c.hidden = false;
-  }
+  const c = $('chapter'); c.hidden = true; void c.offsetWidth;
+  c.firstElementChild.textContent = STARS[kind].name; c.lastElementChild.textContent = 'Hold ' + goal + ' planets'; c.hidden = false;
   paintBuild(); paintBoard();
 }
 $('chapter').addEventListener('animationend', e => { e.currentTarget.hidden = true; });
@@ -2781,7 +2820,7 @@ function playOn(k){
 }
 let toastFor = 0;
 function unlocked([tool, name]){
-  const t = $('toast'), icon = { ice:'ice', moon:'moon', earth:'earth', jupiter:'planet' }[tool], from = icon && $('tray').querySelector('.i-' + icon);
+  const t = $('toast'), art = { ice:'ice', moon:'moon', earth:'earth', jupiter:'planet' }[tool], from = art && $('tray').querySelector('.i-' + art);
   t.replaceChildren(...(from ? [from.cloneNode(true)] : []), name + ' unlocked'); t.hidden = false;
   $('say').textContent = name + ' unlocked';
   clearTimeout(toastFor); toastFor = setTimeout(()=>{ t.hidden = true; }, 3200);
@@ -2917,10 +2956,10 @@ function drawFeed(id, ez){
 // ---- a star held: on to the next
 function win(){
   won = true; const end = level === STAGES.length-1;
-  save.stage = end ? 0 : Math.max(save.stage, level+1); keep();
+  save.best = Math.max(save.best, level+1); save.stage = end ? 0 : level+1; keep();
   $('won').querySelector('h2').textContent = end ? 'Galactic stability' : STARS[STAGES[level][0]].name + ' stable';
   $('nextBtn').textContent = end ? 'Start again' : 'Next: ' + STARS[STAGES[level+1][0]].name;
-  $('pips').replaceChildren(...STAGES.map(([kind], n) => { const i = document.createElement('i'); i.style.setProperty('--c', STARS[kind].ramp[2]); i.className = n <= level ? n === level ? 'done now' : 'done' : ''; return i; }));
+  $('pips').replaceChildren(...STAGES.map(([kind], n) => { const i = document.createElement('i'); i.style.setProperty('--c', STARS[kind].ramp[2]); i.className = (n < save.best ? 'done' : '') + (n === level ? ' now' : ''); return i; }));
   $('nextKey').textContent = end ? 'Start again' : 'Next star';
   $('won').hidden = false; $('toast').hidden = true; $('say').textContent = $('won').querySelector('h2').textContent;
   openBuild(false); paintGame();
@@ -2930,21 +2969,64 @@ $('nextBtn').addEventListener('click', nextStar); $('nextKey').addEventListener(
 $('stayBtn').addEventListener('click', ()=>{ $('won').hidden = true; });
 
 // ---- the opening, and moving between modes
-function showMenu(on){ menu.hidden = !on; document.body.classList.toggle('in-menu', on); if (on) showSettings(false); }
+let cameFrom = 'home';
+function showMenu(panel){ // 'home', 'pause', 'levels' or 'settings'; nothing closes it
+  menu.hidden = !panel; document.body.classList.toggle('in-menu', !!panel); if (!panel) return;
+  if (panel === 'levels' || panel === 'settings') cameFrom = menu.dataset.panel; else cameFrom = panel;
+  menu.dataset.panel = panel; for (const q of menu.children) q.hidden = q.dataset.panel !== panel;
+  if (panel === 'pause'){
+    const play = mode === 'play';
+    $('pauseName').textContent = play ? STARS[STAGES[level][0]].name : 'Sandbox'; $('pauseSub').textContent = play ? 'Star ' + (level+1) + ' of ' + STAGES.length : '';
+    $('levelsBtn').hidden = !play;
+  }
+  if (panel === 'levels') paintLevels();
+  $('eraseBtn').textContent = 'Erase progress';
+}
+// a little portrait of each star
+const FACE = { brown: 3, red: 3.4, orange: 4.4, yellow: 5, twin: 3, white: 5.2, blue: 5.6, rgiant: 6.1, bsuper: 5.9, rsuper: 6.5, wdwarf: 2.1, neutron: 1.6, hole: 4.6 };
+function portrait(kind){
+  const c = document.createElement('canvas'), g = c.getContext('2d'), { ramp } = STARS[kind], R = FACE[kind]; c.width = c.height = 13;
+  const disc = (cx, cy) => { for (let y=0;y<13;y++) for (let x=0;x<13;x++){
+    const d = Math.hypot(x-cx, y-cy)/R, speck = Math.abs(Math.sin(x*12.9+y*78.2+R)*43758.5)%1; if (d > 1) continue;
+    g.fillStyle = kind === 'hole' ? d < 0.62 ? '#000' : ramp[1 + Math.floor((d-0.62)*7)] : ramp[Math.min(4, Math.floor(d*2.7 + speck*1.3))]; g.fillRect(x, y, 1, 1);
+  } };
+  if (kind === 'neutron'){ g.fillStyle = ramp[3]; for (let k=0;k<13;k++){ g.globalAlpha = 0.75-Math.abs(k-6)*0.09; g.fillRect(12-k, k, 1, 1); } g.globalAlpha = 1; }
+  if (kind === 'twin'){ disc(3, 7); disc(9, 5); } else disc(6, 6);
+  return c;
+}
+function paintLevels(){
+  $('levels').replaceChildren(...STAGES.map(([kind], n) => {
+    const b = document.createElement('button'), open = n <= save.best, tick = open && n < save.best;
+    b.type = 'button'; b.disabled = !open; b.className = n === level ? 'now' : '';
+    b.setAttribute('aria-label', open ? STARS[kind].name + (tick ? ', done' : '') : 'Star ' + (n+1) + ', locked');
+    if (open){ b.append(portrait(kind), STARS[kind].name); if (tick) b.insertAdjacentHTML('beforeend', icon('tick')); }
+    else b.innerHTML = icon('lock');
+    b.addEventListener('click', ()=>{ level = n; showMenu(); startStar(); });
+    return b;
+  }));
+}
 function enter(to){
   if (mode !== to){
     mode = document.body.dataset.mode = to; menu.classList.remove('opening');
     planetKind = null; iceMode = false; launch = 1; spin = -1; flipShown = 0; follow = null;
     setPace(1, false); openBuild(false); foldBoard(true); $('won').hidden = $('chapter').hidden = $('toast').hidden = true;
-    showMenu(false);
-    if (to === 'play'){ level = save.stage; won = false; startStar(); }
+    showMenu();
+    if (to === 'play'){ level = save.stage; startStar(); }
     else { setStar('yellow', false); reset(); paintBuild(); paintBoard(); }
   }
-  showMenu(false);
+  showMenu();
 }
 $('playBtn').addEventListener('click', ()=> enter('play'));
 $('sandboxBtn').addEventListener('click', ()=> enter('sandbox'));
-$('menuBtn').addEventListener('click', ()=>{ openBuild(false); showMenu(true); });
+$('menuBtn').addEventListener('click', ()=>{ openBuild(false); showMenu('pause'); });
+$('continueBtn').addEventListener('click', ()=> showMenu());
+$('restartBtn').addEventListener('click', ()=>{ showMenu(); if (mode === 'play') startStar(); else reset(); });
+for (const b of menu.querySelectorAll('[data-open]')) b.addEventListener('click', ()=>{ menu.classList.remove('opening'); showMenu(b.dataset.open === 'back' ? cameFrom : b.dataset.open); });
+addEventListener('keydown', e => { // Esc: open the menu, step back, or carry on
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const at = menu.hidden ? '' : menu.dataset.panel;
+  if (!at) showMenu('pause'); else if (at === 'levels' || at === 'settings') showMenu(cameFrom); else if (mode !== 'menu') showMenu();
+});
 
 // the sky behind the title: a few worlds gather and cool while the camera draws back from the Sun
 let shot = 0, room = {};
@@ -2956,30 +3038,27 @@ function opening(){
   at('Mars', 360, 2.4, 3); const home = at('Earth', 510, 0.5, 5); spawnMoon(home, 34, 1.2, 1, -1, { colors: MOON });
   at('Jupiter', 760, 4.3, 11.2); at('Saturn', 1090, 1.9, 9.45);
   for (const q of pixels) q.temp = 0.5;   // already half cooled, so their colours come through as the title appears
-  showMenu(true);
+  showMenu('home');
 }
 function openingShot(k){
   shot += k;
   if (shot > 60) for (const p of pixels) p.temp *= 1-0.012*k;   // cool them on fast-forward, so their colours come up with the title
   const wide = H < 520, f = Math.min(1, shot/170), back = 1-(1-f)**3;
-  if (room.w !== W || room.h !== H) room = { w: W, h: H, top: menu.querySelector('h1').offsetTop };   // the Sun sits in the space above the title
+  if ((room.w !== W || room.h !== H) && (menu.dataset.panel === 'home' || !room.w)) room = { w: W, h: H, top: menu.querySelector('h1').offsetTop || H*0.55 };   // the Sun sits in the space above the title
   const z = (wide ? H/1150 : Math.min(W/1240, H/2100, room.top*0.36/SUN_R))*(1 + 2.4*(1-back))/ZOOM, ez = z*ZOOM;
   camZoom = z; camCenter = { x: sun.x + (wide ? W*0.24 : 0)/ez, y: sun.y + (wide ? 0 : H/2 - room.top*0.53)/ez };
 }
 
 // ---- settings
-function showSettings(on){ $('settings').hidden = !on; $('menuKeys').hidden = on; menu.querySelector('p').hidden = on; $('eraseBtn').textContent = 'Erase progress'; }
 function applySettings(){
   calm = stillness || save.calm;
   for (const k of ['ruler','names','calm']) $(k + 'Set').setAttribute('aria-checked', String(save[k]));
 }
 for (const k of ['ruler','names','calm']) $(k + 'Set').addEventListener('click', ()=>{ save[k] = !save[k]; keep(); applySettings(); });
-$('settingsBtn').addEventListener('click', ()=>{ menu.classList.remove('opening'); showSettings(true); });
-$('backBtn').addEventListener('click', ()=> showSettings(false));
 $('eraseBtn').addEventListener('click', e => { // asks once before it wipes anything
   const b = e.currentTarget;
   if (b.textContent !== 'Sure? Tap again'){ b.textContent = 'Sure? Tap again'; return; }
-  save.stage = save.made = level = 0; won = false; keep(); b.textContent = 'Erased';
+  save.stage = save.best = save.made = level = 0; won = false; keep(); b.textContent = 'Erased';
   if (mode === 'play') startStar();
 });
 applySettings();

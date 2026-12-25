@@ -19,6 +19,8 @@ A pixel-art solar system game that runs in the browser.
 - Stretched orbits are real ellipses, but the far side is hurried along so you aren't left waiting. The sandbox keeps true physics.
 - Move the view with two fingers, or with the right mouse button.
 
+The menu button at the top right has continue, restart, settings and a level select for every star you have reached.
+
 Progress and settings are kept in your own browser and nowhere else.
 
 ## Sandbox
