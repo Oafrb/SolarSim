@@ -2677,10 +2677,10 @@ function paintYears(){
 // planets steady at once and the next star opens.
 const STAGES = [['yellow',3],['orange',3],['red',4],['brown',4],['white',5],['blue',5],['twin',5],['rgiant',6],['bsuper',6],['rsuper',7],['wdwarf',7],['neutron',8],['hole',8]];
 const UNLOCKS = [['ice','Ice',1],['moon','Moon',3],['time','Speed',5],['earth','Earth',8],['jupiter','Jupiter',12]];   // after this many planets, over the whole game
-const PRICE = { rock: 1, earth: 20, jupiter: 100, moon: 10 }, DEARER = { rock: 0, earth: 10, jupiter: 50, moon: 5 };   // each one bought makes the next on that star cost more
+const PRICE = { rock: 1, earth: 20, jupiter: 100, moon: 10 }, DEARER = { rock: 0, earth: 10, jupiter: 25, moon: 5 };   // each one bought makes the next on that star cost more
 let bought = {};
 const costOf = kind => PRICE[kind] + DEARER[kind]*(bought[kind]||0);
-const DRIP = 1, PURSE = 6, BONUS = 8;      // pixels a second, pixels to start a star with, and pixels for each new planet
+const DRIP = 1, PURSE = 6, BONUS = 8, FULL = 150;      // pixels a second, pixels to start a star with, pixels for each new planet, and where the drip stops, so that waiting around won't win it
 const menu = document.getElementById('menu'), $ = id => document.getElementById(id);
 
 // progress and settings are kept in this browser only
@@ -2743,7 +2743,7 @@ function playOn(k){
   const held = steadyOnes(), ids = new Set(held.map(p => p.id));
   rate = DRIP; for (const p of held) rate += p.a.m > PIXEL_MASS*80 ? 1 : 0.2;
   for (const m of moons.values()) if (ids.has(m.host)) rate += 0.1;
-  stock = Math.min(999, stock + rate*k/60);
+  stock = Math.max(stock, Math.min(FULL, stock + rate*k/60));
   for (const p of held) if (!p.paid){
     p.paid = true; stock += BONUS; save.made++; keep();
     const got = UNLOCKS.find(u => u[2] === save.made); if (got) unlocked(got);
