@@ -1253,9 +1253,34 @@ function advance(k){       // k frames' worth, at normal speed
   for (let n=0; beat >= 1; n++){ beat -= 1; if (n < 4) tick(); }   // when time is sped right up, heat and weather lag a little rather than choke the phone
   fly(k);
 }
+// Real gravity makes anything on a stretched orbit dawdle at the far end. That is
+// true to life, and the sandbox keeps it, but it is dull to wait for. In the game a
+// body lives faster the further out it is than its nearest point to the star: it
+// keeps to exactly the same ellipse and only gets round it sooner. On a round
+// orbit nothing changes.
+function hurry(x, y, vx, vy){
+  const r = Math.hypot(x, y) || 1, c = idealCircularSpeedAt(r), GM = c*c*r, L = x*vy-y*vx, E = (vx*vx+vy*vy)/2 - GM/r;
+  const near = Math.max(sun.edge, L*L/GM/(1 + Math.sqrt(Math.max(0, 1 + 2*E*L*L/GM/GM))));
+  return Math.max(1, Math.min(3.5, Math.pow(r/near, 0.6)));
+}
+const paces = new Map();   // body id -> how much faster than real it is going just now
+function hurryOn(){
+  const info = clumpInfo(), shift = new Map(); paces.clear();
+  for (const a of info.values()){
+    if (a.dust || moons.has(a.id)) continue;
+    const k = hurry(a.x-sun.x, a.y-sun.y, a.vx, a.vy); if (k < 1.01) continue;
+    const t = (k-1)*DT, g = starPull(a.x, a.y), gx = g[0], gy = g[1], ux = a.vx+gx*t/2, uy = a.vy+gy*t/2, h = starPull(a.x+ux*t, a.y+uy*t);
+    paces.set(a.id, k); shift.set(a.id, [ux*t, uy*t, (gx+h[0])*t/2, (gy+h[1])*t/2]);
+  }
+  for (const p of pixels){ // moons go with their planet, and a caught pixel with its catcher
+    const m = moons.get(p.clumpId), q = shift.get(p.home ? p.home.id : m ? m.host : p.clumpId); if (!q || p.dust) continue;
+    p.x += q[0]; p.y += q[1]; p.vx += q[2]; p.vy += q[3];
+  }
+}
 function move(){
   for (const p of pixels){ p.wx = p.x; p.wy = p.y; }
   placeTwins(clock());
+  if (mode === 'play') hurryOn();
   substep(); part++;
   if (part === 2 || part === 4){ const k = part === 2 ? 'mid1' : 'mid2'; for (const p of pixels){ p[k+'x'] = p.x; p[k+'y'] = p.y; } }  // in-between points, for smooth trails
   if (part < SUB) return;
@@ -1427,7 +1452,7 @@ function steer(){
   for (const a of info.values()){
     // planets at a real sprint leave a fading streak
     const quick = a.n > 1 && a.bake < 20 && Math.hypot(a.vx, a.vy) > 13, old = wakes.get(a.id);
-    if (quick){ const t = old || []; if (!old) wakes.set(a.id, t); t.push(a.x, a.y, a.vx, a.vy); if (t.length > 32) t.splice(0, 4); }
+    if (quick){ const t = old || []; if (!old) wakes.set(a.id, t); const k = (mode === 'play' && paces.get(a.id)) || 1; t.push(a.x, a.y, a.vx*k, a.vy*k); if (t.length > 32) t.splice(0, 4); }
     else if (old){ old.splice(0, 4); if (!old.length) wakes.delete(a.id); }
     const dx = a.x-sun.x, dy = a.y-sun.y, r = Math.hypot(dx, dy) || 1, ux = dx/r, uy = dy/r;
     const vr = a.vx*ux + a.vy*uy, vt = -a.vx*uy + a.vy*ux, v = Math.hypot(vr, vt) || 1e-4;
@@ -1633,6 +1658,7 @@ function orbitOf(a){
   const lo = edge(r, 1), hi = out < LOST || !can(LOST) ? edge(r, out) : out, mid = (lo+hi)/2;
   return { lo, hi, time: 2*Math.PI*mid/(idealCircularSpeedAt(mid)*DT*SUB) };
 }
+const stretch = () => mode === 'play' ? 8 : 3.5;   // furthest over nearest: more than this and it doesn't count as a planet's orbit
 function survey(){
   const info = clumpInfo();
   for (const a of info.values()){ // sunlight alone keeps close-in worlds a little warm; that doesn't count as lava
@@ -1655,13 +1681,13 @@ function survey(){
     }
     if (frame%15 === 0){ // has it been on the same repeating orbit for the last few seconds?
       const now = orbitOf(a), was = o.path;
-      const same = was && Math.abs(now.lo-was.lo) < was.lo*0.12 && Math.abs(now.hi-was.hi) < was.hi*0.12 && now.hi < now.lo*3.5 && now.lo > sun.edge*1.2;
+      const same = was && Math.abs(now.lo-was.lo) < was.lo*0.12 && Math.abs(now.hi-was.hi) < was.hi*0.12 && now.hi < now.lo*stretch() && now.lo > sun.edge*1.2;
       if (same) o.held += 15; else { o.held = 0; o.path = now; }
       o.time = now.hi < LOST ? now.time : 0;
     }
     if (log){ log.a = a; continue; }
     const [u, v] = o.past;
-    const steady = v && Math.abs(u.lo-v.lo) < v.lo*0.15 && Math.abs(u.hi-v.hi) < v.hi*0.15 && v.hi < v.lo*3.5 && v.lo > sun.edge*1.2;
+    const steady = v && Math.abs(u.lo-v.lo) < v.lo*0.15 && Math.abs(u.hi-v.hi) < v.hi*0.15 && v.hi < v.lo*stretch() && v.lo > sun.edge*1.2;
     if ((steady || o.held >= 240) && (a.solid||0) >= a.m*0.9){
       const title = name || 'Kepler-' + starNumber + letter(found++);
       planets.set(a.id, { id: a.id, name: title, a, born: frame, shown: 170 });
@@ -2773,7 +2799,7 @@ function paintGame(){
 
 // ---- launching: press where it should start, pull back and let go. The further you
 // pull the faster it leaves, and it goes the opposite way to the pull.
-const PULL = 80, PULL_MAX = 124, PULL_MIN = 12;   // on screen: the pull that gives a round orbit's speed, the longest that counts, and the least (less is a change of mind)
+const PULL = 60, PULL_MAX = 150, PULL_MIN = 10;   // on screen: the pull that gives a round orbit's speed, the longest that counts, and the least (less is a change of mind)
 function shotNow(){
   const dx = aim.loc.x-aim.to.x, dy = aim.loc.y-aim.to.y, d = Math.hypot(dx, dy), { x, y } = aim.world, r = Math.hypot(x-sun.x, y-sun.y);
   if (d < PULL_MIN || r < sun.edge*1.05 || r > MAP_EDGE) return null;
@@ -2796,14 +2822,14 @@ function foresee(s){
     const met = others.find(o => Math.hypot(o.x-p.x, o.y-p.y) - o.R < catchRange() && Math.hypot(o.vx-p.vx, o.vy-p.vy) < catchSpeed(Math.hypot(o.x-sun.x, o.y-sun.y)));
     if (met){ caught = met.id; break; }
     if (turned > 6.283) break;
-    const t = 0.03*r/idealCircularSpeedAt(r); placeTwins(when += t/(DT*SUB));
-    glideOn(p, t);
-    for (const o of others){ const q = Math.hypot(o.x-sun.x, o.y-sun.y) || 1, n = Math.min(12, Math.ceil(t/(0.08*q/idealCircularSpeedAt(q)))); for (let j=0;j<n;j++) glideOn(o, t/n); }
+    const own = 0.03*r/idealCircularSpeedAt(r), t = own/hurry(rx, ry, p.vx, p.vy); placeTwins(when += t/(DT*SUB));
+    glideOn(p, own);
+    for (const o of others){ const q = Math.hypot(o.x-sun.x, o.y-sun.y) || 1, his = t*hurry(o.x-sun.x, o.y-sun.y, o.vx, o.vy), n = Math.min(12, Math.ceil(his/(0.08*q/idealCircularSpeedAt(q)))); for (let j=0;j<n;j++) glideOn(o, his/n); }
     const nx = p.x-sun.x, ny = p.y-sun.y; turned += Math.abs(rx*ny-ry*nx)/(r*Math.hypot(nx, ny));
     path.push(p.x, p.y);
   }
   placeTwins(steps+fine);
-  return { path, caught, doomed: !caught && (!!fate || lo < near || hi > lo*3.5) };   // too stretched to count as a planet's orbit is no good either
+  return { path, caught, doomed: !caught && (!!fate || lo < near || hi > lo*stretch()) };   // too stretched to count as a planet's orbit is no good either
 }
 function letGo(){
   const s = shotNow(), at = aim.world; aim = null;

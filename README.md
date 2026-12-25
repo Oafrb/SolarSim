@@ -16,6 +16,7 @@ A pixel-art solar system game that runs in the browser.
 - At 12 pixels, once it has cooled and settled, it becomes a planet. New planets pay pixels and unlock tools.
 - Hold enough planets at once to open the next star. There are 13, from the Sun to a black hole.
 - Red on the ruler is too close to the star. Blue is where water stays liquid.
+- Stretched orbits are real ellipses, but the far side is hurried along so you aren't left waiting. The sandbox keeps true physics.
 - Move the view with two fingers, or with the right mouse button.
 
 Progress and settings are kept in your own browser and nowhere else.
