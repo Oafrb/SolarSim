@@ -744,13 +744,13 @@ function clumpInfo(){
   const m = new Map();
   for (const p of pixels){
     let a = m.get(p.clumpId);
-    if (!a) m.set(p.clumpId, a = { id: p.clumpId, n:0, m:0, x:0, y:0, vx:0, vy:0, heat:0, reach:0, R:0, L:0, I:0, sea:0, bake:0 });
-    a.n++; a.bake += p.bake*p.mass; a.m += p.mass; a.x += p.x*p.mass; a.y += p.y*p.mass; a.vx += p.vx*p.mass; a.vy += p.vy*p.mass;
+    if (!a) m.set(p.clumpId, a = { id: p.clumpId, n:0, m:0, x:0, y:0, vx:0, vy:0, heat:0, reach:0, R:0, L:0, I:0, sea:0, bake:0, zip:0 });
+    a.n++; a.zip += (p.zip||1)*p.mass; a.bake += p.bake*p.mass; a.m += p.mass; a.x += p.x*p.mass; a.y += p.y*p.mass; a.vx += p.vx*p.mass; a.vy += p.vy*p.mass;
     a.heat += p.temp*p.mass; a.reach += p.reach*p.mass; if (p.liquid) a.sea += p.mass; if (p.dust) a.dust = true;
     if (p.wreck && !a.wreck) a.wreck = p.wreck = wreckOf(p.wreck);
   }
   for (const a of m.values()){
-    a.x /= a.m; a.y /= a.m; a.vx /= a.m; a.vy /= a.m; a.heat /= a.m; a.reach /= a.m; a.bake /= a.m;
+    a.x /= a.m; a.y /= a.m; a.vx /= a.m; a.vy /= a.m; a.heat /= a.m; a.reach /= a.m; a.bake /= a.m; a.zip /= a.m;
     a.torn = Math.max(0, Math.min(1, (a.bake-140)/240));   // how far the star has got with pulling it apart
     a.R = bodyRadius(a.m/PIXEL_MASS);
     // A body's pull levels off as it grows, so even a monster planet tugs on
@@ -1294,21 +1294,21 @@ function advance(k){       // k frames' worth, at normal speed
   fly(k);
 }
 // Real gravity makes anything on a stretched orbit dawdle at the far end. That is
-// true to life, and the sandbox keeps it, but it is dull to wait for. In the game a
-// body lives faster the further out it is than its nearest point to the star: it
-// keeps to exactly the same ellipse and only gets round it sooner. On a round
-// orbit nothing changes.
+// true to life, and the sandbox keeps it, but it is dull to play with. In the game a
+// body lives faster the further out it is than its nearest point to the star, so it
+// keeps to exactly the same ellipse but hardly loses any speed on the way round.
+// How hard it was flung (its zip) hurries it along the whole of its path.
 function hurry(x, y, vx, vy){
   const r = Math.hypot(x, y) || 1, c = idealCircularSpeedAt(r), GM = c*c*r, L = x*vy-y*vx, E = (vx*vx+vy*vy)/2 - GM/r;
   const near = Math.max(sun.edge, L*L/GM/(1 + Math.sqrt(Math.max(0, 1 + 2*E*L*L/GM/GM))));
-  return Math.max(1, Math.min(3.5, Math.pow(r/near, 0.6)));
+  return Math.max(1, Math.min(6, Math.pow(r/near, 0.85)));
 }
 const paces = new Map();   // body id -> how much faster than real it is going just now
 function hurryOn(){
   const info = clumpInfo(), shift = new Map(); paces.clear();
   for (const a of info.values()){
     if (a.dust || moons.has(a.id)) continue;
-    const k = hurry(a.x-sun.x, a.y-sun.y, a.vx, a.vy); if (k < 1.01) continue;
+    const k = a.zip*hurry(a.x-sun.x, a.y-sun.y, a.vx, a.vy); if (Math.abs(k-1) < 0.01) continue;
     const t = (k-1)*DT, g = starPull(a.x, a.y), gx = g[0], gy = g[1], ux = a.vx+gx*t/2, uy = a.vy+gy*t/2, h = starPull(a.x+ux*t, a.y+uy*t);
     paces.set(a.id, k); shift.set(a.id, [ux*t, uy*t, (gx+h[0])*t/2, (gy+h[1])*t/2]);
   }
@@ -2741,7 +2741,7 @@ function paintYears(){
 // Play is the same sky with a purse. Pixels drip in, each shot spends one, and a
 // body that grows to a planet pays out and unlocks the next tool. Hold enough
 // planets steady at once and the next star opens.
-const STAGES = [['yellow',3],['orange',3],['red',4],['brown',4],['white',5],['blue',5],['twin',5],['rgiant',6],['bsuper',6],['rsuper',7],['wdwarf',7],['neutron',8],['hole',8]];
+const STAGES = [['yellow',3],['orange',3],['red',4],['brown',4],['white',5],['blue',5],['twin',5],['rgiant',6],['bsuper',6],['rsuper',6],['wdwarf',6],['neutron',7],['hole',7]];
 const UNLOCKS = [['ice','Ice',1],['moon','Moon',3],['time','Speed',5],['earth','Earth',8],['jupiter','Jupiter',12]];   // after this many planets, over the whole game
 const PRICE = { rock: 1, earth: 20, jupiter: 100, moon: 10 }, DEARER = { rock: 0, earth: 10, jupiter: 25, moon: 5 };   // each one bought makes the next on that star cost more
 let bought = {};
@@ -2759,6 +2759,9 @@ const keep = () => { try { localStorage.setItem('solar-sim', JSON.stringify(save
 // nearer than this a world is kept too hot to ever set, is pulled apart by the tide, or (round a pair of stars) can't keep a steady orbit
 const tooClose = () => Math.max((sun.zone.melt + 0.82*(sun.zone.warm-sun.zone.melt))*sun.far, 200*Math.cbrt(sun.mass*sun.lapse**2), sun.twin ? sun.sep*2.4 : 0);
 
+let brisk = 1;   // how much faster than the sandbox this star's sky runs
+const setBrisk = () => { const r = 0.6*playView(), lap = 2*Math.PI*r/idealCircularSpeedAt(r)/(DT*SUB)/(stepRate*60); brisk = Math.max(0.4, Math.min(5, lap/6)); };
+
 let level = save.stage, stock = PURSE, rate = DRIP, heldFor = 0, won = false, lastFed = 0;
 const has = tool => mode !== 'play' || save.made >= UNLOCKS.find(u => u[0] === tool)[2];
 const steadyOnes = () => [...planets.values()].filter(p => !p.lost);
@@ -2766,7 +2769,7 @@ const steadyOnes = () => [...planets.values()].filter(p => !p.lost);
 const playView = () => Math.min(MAP_EDGE*0.95, Math.max(sun.view*(sun.dense ? 1.15 : 0.75), 2.4*tooClose()));   // close in, but with plenty of room outside the danger zone
 function startStar(){
   const [kind, goal] = STAGES[level];
-  setStar(kind, false); reset(); fitZoom(playView());
+  setStar(kind, false); reset(); fitZoom(playView()); setBrisk();
   stock = PURSE; bought = {}; heldFor = 0; lastFed = 0; $('won').hidden = $('toast').hidden = true; aim = ghost = null; idle = 0;
   won = false; save.stage = level; keep();
   $('stageName').textContent = STARS[kind].name;
@@ -2778,7 +2781,9 @@ $('chapter').addEventListener('animationend', e => { e.currentTarget.hidden = tr
 
 // A loose pixel that drifts close to a body, at close to the same speed, is caught
 // and drawn in. A well matched shot leaves the body's orbit alone; a careless one shoves it.
-const catchRange = () => 0.12*playView(), catchSpeed = r => 0.4*idealCircularSpeedAt(r);
+const catchRange = () => 0.12*playView();
+const paceOf = (o, zip) => zip*hurry(o.x-sun.x, o.y-sun.y, o.vx, o.vy);
+const matched = (a, p, zip) => { const k = paceOf(a, a.zip), j = paceOf(p, zip); return Math.hypot(a.vx*k-p.vx*j, a.vy*k-p.vy*j) < 0.4*k*Math.hypot(a.vx, a.vy); };   // judged by the speeds you actually see
 function bringHome(k){
   let info = null;
   for (const p of pixels) if (p.shot){
@@ -2789,8 +2794,9 @@ function bringHome(k){
     }
     if (!p.home) for (const a of info.values()){
       if (a.id === p.clumpId || a.dust || moons.has(a.id) || a.m < p.mass*0.99 || (a.m < p.mass*1.01 && a.id > p.clumpId)) continue;
-      if (Math.hypot(a.x-p.x, a.y-p.y) - a.R < catchRange() && Math.hypot(a.vx-p.vx, a.vy-p.vy) < catchSpeed(Math.hypot(a.x-sun.x, a.y-sun.y))){ // caught: the worse it was matched, the bigger the shove (half what it would really be, to be kind)
-        p.home = { id: a.id, left: 400 }; const f = 0.5*p.mass/(a.m+p.mass); nudge(a, (p.vx-a.vx)*f, (p.vy-a.vy)*f); break;
+      if (Math.hypot(a.x-p.x, a.y-p.y) - a.R < catchRange() && matched(a, p, p.zip||1)){ // caught: the worse it was matched, the bigger the shove (half what it would really be, to be kind)
+        p.home = { id: a.id, left: 400 }; const f = 0.5*p.mass/(a.m+p.mass), j = paceOf(p, p.zip||1)/paceOf(a, a.zip);
+        nudge(a, (p.vx*j-a.vx)*f, (p.vy*j-a.vy)*f); p.zip = a.zip; break;   // measured by the speeds on screen, so a shot that looked right was right
       }
     }
     if (!p.home) continue;
@@ -2803,8 +2809,8 @@ function bringHome(k){
 }
 function nudge(a, x, y){ for (const q of pixels) if (q.clumpId === a.id){ q.vx += x; q.vy += y; } }
 // k frames' worth of income, payouts and progress
-function playOn(k){
-  bringHome(k);
+function playOn(k, flown){   // k: income and progress; flown: how far the sky itself has moved on
+  bringHome(flown);
   const held = steadyOnes(), ids = new Set(held.map(p => p.id));
   rate = DRIP; for (const p of held) rate += p.a.m > PIXEL_MASS*80 ? 1 : 0.2;
   for (const m of moons.values()) if (ids.has(m.host)) rate += 0.1;
@@ -2837,19 +2843,23 @@ function paintGame(){
 }
 
 // ---- launching: press where it should start, pull back and let go. The further you
-// pull the faster it leaves, and it goes the opposite way to the pull.
+// pull the faster it flies, and it goes the opposite way to the pull. However hard
+// it is flung the star can always bring it back round.
 const PULL = 60, PULL_MAX = 150, PULL_MIN = 10;   // on screen: the pull that gives a round orbit's speed, the longest that counts, and the least (less is a change of mind)
 function shotNow(){
   const dx = aim.loc.x-aim.to.x, dy = aim.loc.y-aim.to.y, d = Math.hypot(dx, dy), { x, y } = aim.world, r = Math.hypot(x-sun.x, y-sun.y);
   if (d < PULL_MIN || r < sun.edge*1.05 || r > MAP_EDGE) return null;
-  const v = Math.min(MAX_SPEED*0.94, Math.min(d, PULL_MAX)/PULL*idealCircularSpeedAt(r));
-  return { x, y, vx: dx/d*v, vy: dy/d*v };
+  // the hardest fling goes just far enough out for the star to bring it back
+  const f = Math.min(d, PULL_MAX)/PULL, round = idealCircularSpeedAt(r), far = Math.min(MAP_EDGE*0.9, 1.8*playView());
+  const most = r < far*0.95 ? Math.sqrt(2*(sunPotential(far)-sunPotential(r))/(1-(r/far)**2))/round : 1.03;
+  const q = f <= 1 ? f : 1 + (most-1)*(f-1)/(PULL_MAX/PULL-1), v = Math.min(MAX_SPEED*0.94, q*round), vx = dx/d*v, vy = dy/d*v;
+  return { x, y, vx, vy, zip: f*round/v/hurry(x-sun.x, y-sun.y, vx, vy) };   // so that it sets off at exactly the speed it was pulled
 }
 // Fly the shot ahead of time, along with everything it might meet: up to one lap,
 // or until it is caught, falls in or leaves.
 function foresee(s){
   const path = [s.x, s.y], others = [], rock = !planetKind, near = tooClose();
-  if (rock) for (const a of clumpInfo().values()) if (!a.dust && !moons.has(a.id)) others.push({ id: a.id, R: a.R, x: a.x, y: a.y, vx: a.vx, vy: a.vy });
+  if (rock) for (const a of clumpInfo().values()) if (!a.dust && !moons.has(a.id)) others.push({ id: a.id, zip: a.zip, R: a.R, x: a.x, y: a.y, vx: a.vx, vy: a.vy });
   const pull = (o, t) => { const g = starPull(o.x, o.y); o.vx += g[0]*t; o.vy += g[1]*t; };
   const glideOn = (o, t) => { pull(o, t/2); o.x += o.vx*t; o.y += o.vy*t; pull(o, t/2); };
   const p = { ...s }; let lo = 1e9, hi = 0, turned = 0, when = steps+fine, caught = 0, fate = '';
@@ -2858,12 +2868,12 @@ function foresee(s){
     lo = Math.min(lo, r); hi = Math.max(hi, r);
     if (nearStar(p.x, p.y).r < sun.r){ fate = 'burnt'; break; }
     if (r > MAP_EDGE){ fate = 'gone'; break; }
-    const met = others.find(o => Math.hypot(o.x-p.x, o.y-p.y) - o.R < catchRange() && Math.hypot(o.vx-p.vx, o.vy-p.vy) < catchSpeed(Math.hypot(o.x-sun.x, o.y-sun.y)));
+    const met = others.find(o => Math.hypot(o.x-p.x, o.y-p.y) - o.R < catchRange() && matched(o, p, s.zip));
     if (met){ caught = met.id; break; }
     if (turned > 6.283) break;
-    const own = 0.03*r/idealCircularSpeedAt(r), t = own/hurry(rx, ry, p.vx, p.vy); placeTwins(when += t/(DT*SUB));
+    const own = 0.03*r/idealCircularSpeedAt(r), t = own/hurry(rx, ry, p.vx, p.vy)/s.zip; placeTwins(when += t/(DT*SUB));
     glideOn(p, own);
-    for (const o of others){ const q = Math.hypot(o.x-sun.x, o.y-sun.y) || 1, his = t*hurry(o.x-sun.x, o.y-sun.y, o.vx, o.vy), n = Math.min(12, Math.ceil(his/(0.08*q/idealCircularSpeedAt(q)))); for (let j=0;j<n;j++) glideOn(o, his/n); }
+    for (const o of others){ const q = Math.hypot(o.x-sun.x, o.y-sun.y) || 1, his = t*o.zip*hurry(o.x-sun.x, o.y-sun.y, o.vx, o.vy), n = Math.min(12, Math.ceil(his/(0.08*q/idealCircularSpeedAt(q)))); for (let j=0;j<n;j++) glideOn(o, his/n); }
     const nx = p.x-sun.x, ny = p.y-sun.y; turned += Math.abs(rx*ny-ry*nx)/(r*Math.hypot(nx, ny));
     path.push(p.x, p.y);
   }
@@ -2878,6 +2888,7 @@ function letGo(){
   const { caught } = foresee(s); placeTwins(clock());
   const p = spawnOrbitalPixel(s, s);
   if (!p) return refuse('buildBtn', 'Space is full');
+  for (const q of pixels) if (q.clumpId === p.clumpId) q.zip = s.zip;
   if (!planetKind){ p.shot = p.clumpId; lastFed = caught || p.clumpId; }
   stock -= price; bought[kind] = (bought[kind]||0)+1; idle = -1; ghost = null; openBuild(false); paintGame();
 }
@@ -3074,9 +3085,10 @@ function loop(now){
   for (const p of planets.values()) if (p.shown) p.shown--;
   if (ticks%12 === 0) paintBoard();
   const inMenu = !menu.hidden, go = mode === 'menu' ? 0.45 : paused || inMenu ? 0 : pace;
-  const calmly = aim ? 0.25 : 1;            // time slows right down, income and all, while you line up a shot
-  if (go) advance(k*go*calmly);
-  if (go && mode === 'play') playOn(k*go*calmly);
+  const calmly = aim ? 0.2 : 1;             // time slows right down, income and all, while you line up a shot
+  const sky = mode === 'play' ? Math.min(14, go*brisk) : go;
+  if (go) advance(k*sky*calmly);
+  if (go && mode === 'play') playOn(k*go*calmly, k*sky*calmly);
   if (mode === 'play' && !inMenu) moveGhost(k);
   if (zoomHeld) zoomBy(zoomHeld > 0 ? 1.03 : 1/1.03);
   if (mode === 'menu') openingShot(k); else glide();
