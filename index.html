@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Gravity Garden</title>
+<meta name="description" content="A pixel-art solar system sandbox. Drop rocks, Earths, Jupiters and ice into orbit, add moons, swap the star, and watch worlds collide, melt and cool.">
+<meta name="theme-color" content="#03040a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gravity Garden">
+<meta property="og:description" content="A pixel-art solar system sandbox. Drop rocks, Earths, Jupiters and ice into orbit, add moons, swap the star, and watch worlds collide, melt and cool.">
+<meta property="og:url" content="https://oafrb.github.io/SolarSim/">
+<meta property="og:image" content="https://oafrb.github.io/SolarSim/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffa53c' d='M3 0h3v1h1v4H6v1H3V5H2V1h1z'/%3E%3Cpath fill='%23fff3d0' d='M0 2h1v1h7V2h1v2H0z'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#03040a;
+    --text:#eef0fb; --text-dim:#6e78a0; --accent:#9aa4d6;
+    --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  #stage{position:fixed;inset:0;display:block;touch-action:none;image-rendering:pixelated;}
+</style>
+<canvas id="stage"></canvas>
+
+<style>
+  @font-face{font-family:"Pixelify Sans";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAB4MABAAAAAAXZAAAB2qAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoEMG65EHIU6BmA/U1RBVC4AhGoRCArmXNB5C4NgAAE2AiQDhzIEIAWERgeGNgwHG7FPBdy54DyAXPAtAFGUaVYbRekknVHw/+VAGyNU6hC/TWMruyzG5QrNte7uNNpupRKWaV8SyZEFrzjzhehIP6tgxHBgRDALNKNgxc7JQ1GktlwGZW7z+0P3IAa4nL5nR2jsk9wjmrPZyyVEDAsUYg1iub0gDQehhr9AEvA7SgvJxUhKi5V6gIq/UxeoYy9ulBdTzE/tNyNp/e4k7c/EUJOL1jVxbfCSfJ8UqwKI/xpD9/1LWDhiF6MyMR5bVkS6UyGrNIJGEArhzEuXG+KdijgV79QPUR2XUjC3T9FUxzBNGciSpZVr+HwX9PBKF5/q8ic6ouPl5fLwcLlcDj8Ox+/VlQ4pYeuAvEGquWhJdtB/JugZvXe+6xbK4OuvTJkO1+GVgtQdlEVyNxOrLXfP4f2fqlk7XxAtOYsOOfRLp1rPRemmIuZj8D34hACCShSWG6KSA5cOuxnDIEOU6BSzdh0v5NjU7nzXdPeuqKor6vLg+Vqq1M/nyhpAh5g7SmdBTHe70p8/f+RNaSvJNk5puO+d60keHhMWQFpjwZ1gFFVRBaWcbnMAM5yiqu/uxlf+RunYYxZGrM1k0/w0X4IEkccDeh7X2Grw7jOoUhba/LsCQigFoATQRUkIMzKKF4+ArLYeAEJCSUGQEkG1GkoRCu99/QiIAqLSAGnSL1AmfEATAtNuSPYTn0rlGEBea9T4A5K8/IYRAKl01Yj1jVvrQHlos2c5KJEAYHaWAkAIgoO7Xcvh4x3LIOFwBw1CzBUbC/3UAILKg4mJqCFSCKoYGigz5EY4kc11Efrhp5EAEDGUH3kMygPkerMn87YUD2YdcB9IiFck0Ppu8FtxbkpuKm9LDeJbE4Dcdbo8CZpQf1HiwibOC4Zj1yU9WJtCiQTaVNZE3SpSRBJdusCR/zkyh/7UG/mZdBPf8qqgGPOYWLVWlfV+V3i5zlplXetLit3jzl7Xn6XQqSulVCvZjHDG1Oxvrd16f4ypB6RlL3Iw7+q5rpQD/dka/L8RCXv/KgFuh8Xc7UMgIweoXe86NagO3q/UEQLAANIBmABoAWggd5mxI012OrvGnRVB/AeCGDGiJUUMyoEEot9lUMK6NN1cmC1CQi5mwROBS151tBEkWcPcq66Ui4tEKu0ELnvUHPLKn0KJoQBaT6yR3Ysf7K1EXdk1Y9RoV7spZe9W9ouzCok3aSxWKY/UAW+1wwLST+N23J7JkdHfzxHFp70QhVTnqfMhodaOeG412+9mWbjaqWL1nQfqx9UimVOfkuDpbVZD2y6qBkf/W9nvfUDIl72s85J1vVD0zRYrUTdxzjF37ep3StOAKEuSRZA1V2wPzA5x8hLEykZSmgT+T0IKIFIycgpKGnG0dPQMjEzMMJqFlU2pMuWqVLNzcKpRq1EzFqeFj19AUEi3XmEDhmyyxVbbbLfPIeddMGLU0wgLIIiShISSlJyAghJJRUUgRgxSrFgCGhqkOHFi6OiI6enJGBiIGRmRTEwEMmQQyJRJLEsWkpmZAIUihmFyNJqKhYWMlZWMjY1QkcUiFCsmVKIEoVQZoXIV1CpVErrJrZAqVQh2dgQHBwUnJ6latRQaNFBoxiJwWki1aiW0VDvEzQ3h8YS8vAg+PkIBAVE6dCAEBUULCYm13Eoi3bpJhYUJDBigssUWAtttJ7fPfhKHHCJx3ohIo0ZJXDdG4mlPIz3veQIEDEHUpKQiyMhFUlASixMnipYWQUcnmp5eDAMDCRMTgpkZAcMEaLRYFhZSVlZSNjYapcrEKVdOq0qVeNWqIXZ2Cg4OJCenOWrUIjVqJNSsWQIWS4TTAvHxQfz8EgUEKAUFqYSECHXrJtSr1xxhYYQBAySGDIlwSbfSvMQ2i3AMYnEfO2SZLJN/XwaEHUACYJF8ndwjr8MY/k6oQyT907/3F/ySn4ri99u/+cdmtme2h7b6zRub4giH6Ofh2GAd5PZe4XQ5VtYIm4TWYkELj+vtT3vLtmU/t4asIZP1bw3LU5LOPcXCGP/eT6VHJpLMtK3wCpX5tTIRICxay+aYEmZTZtF585uTH1NhtkqWVLtm7Zmb+4tLxfR+FGPpkzIZI0dFLCYyMEfae0QstonivBTKKKeCSq3OaIXHlwcgRBfdt/tFGPmA1xaeP36qAZ1n3gTbXyVG2CVbRFTdtkMzYLU1U57Na6yldFjQ3LSt1+DK3sg0mAQvBWJUs9pBozZHylreCrx6gc/8/sXoMG94OGl1fJKWjC5thAAQQltS7SEOnFrr1mB6UtE4thZ/UQv4hgW8be5J070uvYOT8k3sVonztSJ66vfiPYopwh0DW9KsnnSmRTWNeZfWbT2ub5nMPT1HTFJcQwYl01HFUU3IB0dR/aj1x6LZflSyEyXjLg0Jjo8EvDD4eZ/0RTxbr9+HHz2KdpRUglaZPRyTOGDOSGOdSOA3hHTFzsBkXG4LhBBDGXrJyCQ1fqUDuoFUVUY0UBTwe3awlt83PTZevaz9FZXZMOvIwOks5qRpnbl27FwwsIdmFjxEQnjxmwho5m6lbnCuDGlKSLteG9uRQ7eSX3K2x5hiSre1hqGomXx3nmK1ysZHifp5dtcfBpWB4wCi7yIuerkCu0BLmTIqR3Gut1guIkKVsbL+/DkrClkS+7AcNMSprqE/bFh5zUS59kopuGsxa9Y9kFsh0zSX5nLpJw+n1ejPB+UibeG8VePx9QPKdQ2Zjw1Nj6/sCbbrvkz3M4c4zwVGGOU6Y+U+eTw5RCS4LQWZIlcViMVEBmaw0ZNMBsrGD9LEHGSANgxjrwKK2M48H6NCQIKhVM4YAAxQqgEENrif6rwYwBDMsaBfOkKWGsaRcUZujpQcFcMTJ92ebxEZto0pA6UaLhfBLMs6KWdHNoT6Wbtzvwm2lugYQUfZCCFzROiSfMjKqDrIV8PtFBk3PRblMJ80AD7kNUpHT4OXhm2LKN8PIjobwN6B1G55l9JjYlJnQ7vd4FK5AzJKQZg3gZlqftwYd+ZRwRyd4xkFSlRHY1b6WWgdOlrrk2BcbbL8eiNS7Xp7xalQ+54yLWcqqLSqgNm36/y687wKduWpfvEGjqL6pWN7MTSXwzl8Vp9wWswhRrnOWPfps8OWJG324WLDHBByeLZJ4AmHhWEMOhQdxZOlySTdm9V8esL3pR/Tpt6QCXyoI/HAfSme40g2bxYHFq/x9737OXDZt9/oDDx7voXve4eyMHu6KWHXIvdTSBULakXb26EVUNmkF/yRZl8FmEN+bxvkHOp0BcHcnDwVAEJaAksMEY5chQD1dy/JlvSlOoX+96OPNYlBEkM1W9vfllAqvXhR5NYjsNYhOKxGqLKWQBXWmvZIBwRVSCD13fcQutkC6bTUENKdBE7b1svcUUtQEtlT7rzJ7URrFw+9r6E2QRSpHUhl0E6Cv5vdc9uE0IBBXLHZVsjQnZNFdI/VEBE5NSinkOMIShbROw1D32ItNi0UZNF1CnEgBo2loGHCO40mXuefdMsnLgk6twq5/a9GqHazQskEAKKu6KmqfIiH/gCM3sfOqMQIMRtwxI0a+wyNduBrk5WS2wkBcbl2ANjVvjh6Lcffbs4dBl4AN5N/E8zvBR5hXIgV7Pt/ILiUuXMARwEAulkPADASQI5kAWL6ALTf5Ym9vh4EAEAQACCC0O2AKTGGUokhYC9EVgOAPEYk/vq0AhucNmoWCcpObT1V79UHDQlIgdgj44kxwag3moypxkLj6FyTKcoUOwswggUK4RichUuQqcmCQI8+NsYbtbkFQw64+U+eJSP4P/n/yP/V/03/N/PfGzMPAABmwjN9M/dmDDdOTj80zdP3ApIHwOEdH/sWAKCLHi4Rnc+g3++wwx50ynPe94iHXHTJSS/b77x9TjvgoDe97g1HPfyeiLKCapo7FtpT5eOuOuOad4368v0S+5erTLxH4p5bea7/F77saVe8ba8jnvGCZ73oMV943Ab3escTvvOUt9ztHl95z6OO+95dNrrPbjvscYwIgSQmFEFCLppapCiJ4s2RQGmuVEmSpUvxqjR5suXIVSBLh4WKzLfYAosUK3Orm9zsFg1q1KpTYYl2Sy3j1uY1List12mFPl6rZOBNmnLduAljENTZBwDwAwBAbwCaAaodENkABAWAPgIAgED0G4mMQK1Kah2NPpWEUOT09EJVYyZ25iPKuQpCVqi0pA9sXNxEFajDI01EWDNYplgEAEEC1SWZ5hNxki1Tjgyp0n5IgTLrIqYFZ6auQzJdyewgTnAojgewr70shw5DWNPXPT/ByfaclEed+BD5YhznU2gCV+R51HoiVqMntyCqSn5cWcb7TpyXzbguD+IRfastITejzYh7fsGHlnf5VEdC3egjwrvdFJ6omCJYtwVrH+FEHOx3+qp5OQm7/NaW33ZPpl6rx0eHzArQPtzbaMIJ3rnwyR9Rh10tOWqQAGcUZ0IrfQSOh6wzQDZ7oTKd9NWNrlSsvR3eP5iLmcJfPJaqZ0cTUzB08canzaH4TRAaZIPkCGsrip4LF0DPLzjKJhrmmjL+F7oeGwcaeaxqCrBwmKMwq13hVuziRMVKCbOCvO44EmFeIvH/g7YKgEVfCqTVrCdevTzNp9/jyzWMqI29d0DqO0w5C+zvBCCvlkkeRwk+8V0EqSij/BC0lfQRIrTRCB1y88Fmu+KosThRUHmH5vRtRzpepW9AmhF5TT6jTHulsdgECuAFIJjwFa+GjziBZrw0OOQg9hvFVmFLGUYlS4n5vYrMucfLyJpoWnwnKfhEWUYphGNdDXnLQOuA47bRQ259RxG/wkatkMVaIrLbPiMJ7aKeL1wbyAtbFJNO32ikF07saL2xlgQJUZoh2ZEa5oTyETlTLzzonh81zr71GNKMXJUB4+vI/LobBupszfkOemnrUrg63+jRN8zMJttFiMHdGdpNJ8AU9FcVdIy4Co55f7bFrN2VFtHW4kzLZXph0rCWc3VcQcBXLo+9MryRQHaM/YKrM7QWFbJFIkTV5MZrg/hAVLvDRxYddRf5aIMQJDqs1iUAhgx50Sg1q9mUZMt24K9KWr453tnQxnw/aTWUmgEP68gVpjfMrA29LnO+kG1NMuVM5rrOSJ758dKdPt8+1wvaReBsfcf0rO0mgAWqn3DkrCEv1N6XXHP9YscLITVN2sWSw52HbZ3hnD1AaJKARd6xyfg9vqzf4iugXFBrCLVdzX3Zpu1SxNWWDnRiWmYWNh1ZtiVdthcWChfyARa4z4VxU3PP0mtvUfc/j9frSCfM5zNv0Z7uOPzEqlF8/IBOk0rxI45LSECnSe101byQrUk/jIiSninCrBVKao4NXBkVSGPrK5J7HnOe6M13Tydi1bPA2D78rEw7v87RIJtUj7KhiGRjCc1r8nKjz2qezlOMMSLJXoLTVuTkyQlH81XEOA+ia5RwLb1lNdGG6uVhHFeG1AC8qn9SNE6L8+DJlVxreIJRdfsxNKZtZ7n1RKKJF3qKaRTdI36/9Nd9SE39rhc2kC7Ip2ep9LvJDbdylkunEXqkKr2Ipz/2/Lcq/K4m87aTlKkbvOM5kVZ9RSlU19O4pMDlpTU1SK4piT/G6X/zb+Y5ydplIZqZJ4A8ATzvgwmZuQAUwAgM/5qGMiJRmH6oQmNIldATqGI9aJ7KX4y/suPvjLQyTaxi37BU+4H5aKLfb0Xi/ZbZ4hRLX6iaS1fhHTWJ/6/u3cHx4M9X9IrGHYuH6ccqNoa8ak11ie2t6c1yEFe+jA78NGodeXLW3/fWqBNCH0lbyh9ZNIx+13hsn9XMm5fj/QDU9B0xYLUWYMeEF1sGyaHKAd3mFYp+p8TBBSYl7Jet+YCtWB64rX7IeZZT9xv2eSQm6TjPhzC/jCdv55Z83/4SnUTmKlJTyVCwS19EtvEkkw2ZIY39z/eWeIphz741xiSnvpWvOoleBnJU6YSSTQ/nEAHTLWXSCWnvRUxjQV8TEtky9lslx1YHFfqI2wpPbPAH+K4MRGrrtJywiJj2bR4A75Vc5E2yKVkv3yYHAEVgw0OSpiIcBvOMQxFioQfuRVOo8AgkR12mb1rSRfkq/hsDdUrXp9L2DfRbdxZfPZs5/I2Dp9z1UiAROmGS5LE85TCL6kyrXdSYr+YuIjE1Aw7Bra+pXHlsYFm41DVDQQ8IiAcxf2cfS15Mluapda5krj/8N6F9PZXozFUMe2VKkpn34vu6oljdH6LkcEtpaNuxv7roz/yduO3rBthkXudli6piViRsIIBfRlNrhwgrdexw2pWRvDBiHi3nLXKBQd8/zee2yNEPQlvq57XUTb3FXYM3NvUiCKLx0Z5f8v3Nt05xkJBfQH9a44KG3Cj2JSftku+zr0axtOH2STIu7ZHXPPr0ypqJd82M8AbtYH5unSgzuSWqiHoy606hugj1r32+S+StRbtdS0JBwrAMGzFADlqoo7WpfYeRFE5F+qqDjBwb+K+FLQGO66YOT00H+AGXzycm5ABJtixKlsZjQlkqyEjnFlOark71AKmoInZDsnSoPVXyYSkFsxdUrN9aFnWZnnmm7e2qp3vYr1t1UJbp2eMDQwr2835LzpJ/J4V3Y2o3hbdROTlUBrU1e6hbbyvK/ZcL/gdyl2tsd85WBIMNBx31DeFOpzet6iX0IVOV6ECzXZzsQF/OGdn494c4jmVbuEfud8wRkQ62hRWOnBPjLnhoZThgZGmecNW3eWmcoZdiVJxx7RFihzJzq8sOLpE5HmmxXhfLf98zsnOPjzjs9qNOe/M5u8N5xG53HPHkxqXQDIPpApo2LsnD9H6a3lU7SBcwND1MYw+md20ebGM6MIZ39OTs+5YO59EWphCHa3cwO2rCuJCx0Hcn4x5LssUbhCAx74nssqMOO2v5TuqsPfJXNsZebDpkCv4Tw77XkWdbQOPdOXpb9es7SM5bcr+XxjTGtM9+392Dgym3W4Q0h8qaXPpOyKaEIYEKFQqPxJimvTAEdIueFO/MOzKkk1mCOmjxah3fyQzWDtoj1g2CzqMLLC+O/3OOG0l2aidMtPNxzXPaXFuemUPjYXQweQlk2NGnsLD1uJDGyYIWxkK/+vdQ7ZBk592KTmbD51f4+FDdENi1L7+WEz/4wCh1j3NHcpXQdON9acG5t+BPif69hUAaDBEUbRyTvmYGm56rKSuFwebIPsl91c27wSfOv5PEELllrydQfvTwDK8X8RjYzm0+eixHFIkes9WP5x6aGBGNfaytZSzL8fsKzzrDMo57mOuV8l1u6mPcw3qG5TaJm5cD/ti2fdsCkwxlovIpzGDJB9NMPk7G7TjIjQzv5aPjnnErjnDLh3vYUfbh0ZFRuH/+YHMfw2rZX1ye87lM8zSfILvbfvTWk0XxVj8enWLHuIe5Ib/eCDvZ8jDojiaLJ7mRLcCW3oe5Dafg9QDHqTkXS9PbcbtZp4pzcGrnMJ7kYFWAGyvr1qhZB6uqYZMHb5TbmOVguIjj0rltqCpmgocP+HXZ/Qi22nHh92jsW7XwHs5sNeNZjhKe/MtMStjMJ3FhC3/sBZoU3iQ/+BI8E08FOJbr5bYp39U+GGkFB/6pLfxJjuO9eI7jV0NFgH/a28Gxgzw/obyD6fQkbwRnfNu7hWVxQoSIHX+k3QugQ8nQ1WI4NQlOPTgWHp6PMUV9S5kx/g57mcI8fztUXqohdUdq5prMtB1pGSuN87CzPE69S+F3tHaC6d/e5+0rS+lBr4NVx2PlcMDtQNl5CCg2P7j6khwiBwtnHgmqWS6O4zL5nNfzXg+/vgqZG9aviA86g27oasPUFYq6SuErGJ/JP3zocPbGyKgFUdELoiMTEtWZ3TNFJ+oiI/l/z1RXtlyemnKFQp50D7alG2iaoTGXwmG6kKYM+ZrUFryzYCduSdZkaFJ6z1fDDEOnaGDp1pTkvuSU/j/TIcrtcu8O4+/bG/dh042ukKvBZRYedNdnG9ph770Y393zPX9Gf6SY1pcfzSxIXRwID1z6jClgmOjfp8JfHs61qYYuLpnt3KjzYb2z3qaeSX4ye9I9yV4y8egknmBtNbL4xKjFwAvD269h3WwSy7Pmi4M2pzqpdE81cP/4/arwR8OFcff4I55HonviAgR7xXoXO8vLwxu2bpE8h+GNOGDjxlV9g/19bNGPRwcllI1DcC6/IXnND7g3uKE4Szu/mPG/z98O9N+x7I7+YP+dy+7s//e4+zY3XH7Cuw+n4ELvfjqFhk1PcfH8+kcSW2TPxH65xHb/hr1sjfoKBGXuc63X7Au3wJXPsYHtVcnmL2DL3RvwCx7f12dBFLyH7+SnCNoxkzAsM3cc1yzJphm3wq3j1vVyjPPzJ20ODT9GteO8rrdlVh5c43zXV2JMugskjM/g2xOPOyYccOs9Cucz1IYkTFGe/BaZzKcoiDLr5TowLP7gyk1sk9PIkin1kXxqsM/drPCbECsQgAg3hI1h+39kV/8Zt/X/wF39p3X3/9juvT+x1ZId+ZnbQaCC6/I4KCUCBAIEBD+On06B/jPy9vkAo8CKD4yWJMw2mcg15Zp6TAQklmvJteRaci2zGfBtsHQ76O4zY5+C4BA8SGT6LGHfjw2jPeXx7FLHeyqxS4BAgODodB1h53XPGw/3N/O8n89fpz/Ed5m+ErS4BdDTSl2ykduaaSUCSeWGckO5oUVDs3vZQS8dic5o2IhPvvDCC7SG+/cT/QuEX7bH3XzcOQBF/ddSCJzt+aQ0pkGaYHYnVmVq0qlA+EgaIZsqGzoIkN5pulzrYELFV4fbnJWN8EL3WLuhxxQNFCpTFnFF5wGpR07Vyq7wfS46EUPBcZkOumVnjh4sbDEfWHJ4SVdB3/DfRmLJUVR1QwAQ+ODR2dilqqJvIRB8CQA+mu2ywPe+GtDN/tgf0K0GgAgBAACBT7sNyUOl3v8v3g3k5t3+uh7krpsV1bfcxvGONPyb5u4E2XWoYrZ5qVmdNlrKrWrM8zTc0kAQOlyiN2I6QZxILXYKRX3lBxtEb2FshM5i4YKcvsdFcnSULNU0I9iTaptXa1HQFoeVsAdC8AD44CI8L27sHFV38GDPAD0NIXPbkRryzfRyMAQNxyxE1rv5sCpV4nKX6d8B91l9++jzCvW1zNKvpm5Z2PyVE7R60jLbGNAD+dr9/4rsV56KLTZKFVi9cZ7KfCo5qdykhCEEyzKhTAnwcGUgpNnbXAuA2b8AuIBXAKoS6MANiSABw5WjY+5/RGq9Mf/bqdIqkYIZAvADB5F05GIz0f96UhsIoAEJAIwlpncskuDvYwlK3x4rsMClY0mZNh0jlCCA2S+GY5Ss5KdCAHLASHpHjXh+Xj49dX468QrdCtHV3Vy6+BPdM2vsf32/IKxTFy+aXblbOfj14wX5eaxWq81y3Sg1eF69gtp0acDrktKdtVqjbJilqisUGPN5GJPcCZtqdr5/ytiMmN1m1SdKdFqRBF0OTRjlsLDODnSdA9+0ee04R22nAJ6rxIv1+my/QaS1T/c89vI/7rhXO8ylUwg9o6wHf/f9aOUeys84SF4hzI7LcfPP+wFAsmdDwNPaXeRyye1SpHJL85V0vGc853kZMmUxe8GLXvLylx788Nk8crziVV6vu8NlV+T6Tt4XJXx7b3iTz1sKFLIp8o35SgEd313AciHHlCnXqcLXKq1wxV/5Sf/f/FZv69FnVQTQqyrkt1bQ/fNPu9pa66xx3HpX1fpenXoNtmvUZMNDsPGLHn64b91nSYRIhCLgEY867IjoL65wvjjhayXS+jViJIHf/B7p5/n9j4KUSIXUBIkUSUVHbwTpJJMTHreVgkiUhYlKNLVrrismI9dqmQUWecKTxoybMOm8Cx7yMCGpJBLbbLHTDrsMWWqTB0UkxmbDiaX0gx9NMZrL4C5tTqF8MdJAzDjGcw4TmEgtddTTQCPnYg+UwG54Bz6Ed+E9mBYtbu/i+3iJHwc7XcG6mlsiepf7LTm5+QLPUo+QS0v9xQviq3Oy5+W2U3mSzuX8N/kr+eTfSM/pHdct8/j7WP4NBNUzlK9YigtyJqc7d/Fii+Zb7vmu77SI79ajKFlcl/hm+Zf2eOSPhkVb9qhknXbfXAtz03zJ30E0m/+jfKYkba7enqIofk7KWF9isaTHH3QTu/P2yclXjjD4X5y5ceeqKTS7+ZK7AQAA) format("woff2");}
+  @font-face{font-family:"Pixelify Sans";font-weight:400;font-display:swap;size-adjust:114%;unicode-range:U+30-39;src:url(data:font/woff2;base64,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) format("woff2");}
+  :root{color-scheme:dark;--sun:#ffc845;--sun-hi:#fff0ad;
+    --notch:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));}
+  /* one slim row low on the sky; everything to do with making things waits behind Build */
+  .panel{--key:rgb(24 20 56/.72);--ink:rgb(214 217 240/.78);--veil:rgb(3 4 10/.5);position:fixed;z-index:6;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(6px + var(--safe-bottom));max-width:440px;margin:0 auto;
+    color:var(--ink);font:400 14px/1 "Pixelify Sans",ui-monospace,monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none;}
+  .panel button{display:grid;place-items:center;border:0;margin:0;padding:0;background:none;clip-path:var(--notch);color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;}
+  .panel button:active{background:rgb(70 61 140/.7);}
+  .panel button[aria-pressed=true]{color:var(--sun);}
+  .panel :focus-visible,.pick:has(:focus-visible){outline:2px solid var(--sun-hi);outline-offset:-3px;}
+  .bar{display:flex;align-items:center;gap:6px;}
+  .bar div{display:flex;pointer-events:auto;background:var(--veil);clip-path:var(--notch);}
+  .bar #timeKeys{margin-left:auto;}
+  .bar div button{width:38px;height:38px;touch-action:none;}
+  #pauseBtn svg:last-child,#pauseBtn.held svg:first-child{display:none;}
+  #pauseBtn.held svg:last-child{display:block;}
+  .panel #buildBtn{display:flex;align-items:center;gap:7px;height:38px;padding:0 11px 0 8px;background:var(--key);pointer-events:auto;}
+  .panel #buildBtn[aria-expanded=true]{background:rgb(58 50 120/.85);color:#fff;}
+  #buildBtn .now{display:flex;align-items:center;justify-content:center;gap:3px;min-width:24px;}
+  #buildBtn .now svg{display:none;}
+  #buildBtn[data-kind=rock]:not([data-ice]) .i-rock,#buildBtn[data-kind=earth] .i-earth,#buildBtn[data-kind=jupiter] .i-planet,#buildBtn[data-ice] .i-ice{display:block;}
+  #buildSpeed{font-weight:400;color:var(--sun);} #buildSpeed:empty{display:none;}
+  .tray{position:absolute;left:0;right:0;bottom:calc(100% + 6px);padding:4px;background:rgb(13 12 34/.86);clip-path:var(--notch);pointer-events:auto;animation:rise .12s steps(3);}
+  .tray[hidden]{display:none;}
+  @keyframes rise{from{transform:translateY(6px);opacity:0}}
+  .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 5px repeat(3,minmax(0,1fr));}
+  .keys::before{content:"";grid-column:5;grid-row:1;width:1px;height:24px;align-self:center;justify-self:center;background:rgb(201 205 234/.16);}
+  .panel .keys button{height:46px;padding-top:5px;grid-template-rows:22px 14px;font-size:12px;white-space:nowrap;}
+  .panel .keys button[aria-pressed=true]{background:rgb(255 200 69/.14);}
+  .keys b{font-weight:400;font-size:15px;line-height:20px;}
+  .more{display:flex;align-items:center;height:36px;margin-top:2px;font-size:13px;}
+  .pick{position:relative;display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;clip-path:var(--notch);}
+  .pick:active{background:rgb(70 61 140/.7);}
+  .pick svg{opacity:.5;}
+  /* the real list lies unseen over its label; at 16px a phone won't zoom the page when it opens */
+  .pick select{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none;}
+  .pick option,.pick optgroup{background:#1b1740;color:#eef0fb;}
+  #countLabel{margin-left:auto;padding-right:6px;font-size:12px;opacity:.6;white-space:nowrap;}
+  .panel #resetBtn{display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;}
+  #flipBtn svg{transition:transform .2s;}
+  #flipBtn:not(.back) svg{transform:scaleX(-1);}
+  .no{animation:no .3s steps(6);} @keyframes no{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+  @media(prefers-reduced-motion:reduce){.no{animation-name:dim}} @keyframes dim{50%{opacity:.4}}
+  svg.px{display:block;shape-rendering:crispEdges;flex:none;}
+  .say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;}
+  /* the planet tracker has no box either: small faint grey text straight on the sky */
+  .top{--dim:rgb(201 205 234/.5);--lit:rgb(226 229 246/.82);position:fixed;z-index:6;top:calc(6px + var(--safe-top));left:max(6px,env(safe-area-inset-left,0px));right:max(6px,env(safe-area-inset-right,0px));bottom:60px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;
+    font:400 13px/1.3 "Pixelify Sans",ui-monospace,monospace;color:var(--dim);text-shadow:0 0 4px #03040a,0 0 2px #03040a;}
+  .board{display:grid;grid-template-columns:max-content 1fr;grid-template-rows:auto auto minmax(0,1fr);justify-content:start;max-height:100%;pointer-events:auto;user-select:none;-webkit-user-select:none;}
+  .board button{display:flex;align-items:center;gap:6px;border:0;margin:0;padding:0 6px;background:none;color:inherit;font:inherit;text-shadow:inherit;text-align:left;cursor:pointer;touch-action:manipulation;}
+  .board button:focus-visible{outline:2px solid var(--lit);outline-offset:-2px;}
+  .board svg{opacity:.75;}
+  .board b{font-weight:400;}
+  .panel button,.board button{-webkit-tap-highlight-color:transparent;}
+  #boardHandle{min-width:40px;height:36px;}
+  .board.fresh #boardHandle,.board:not(.shut) #boardHandle{color:var(--lit);}
+  .board ol{grid-column:1/-1;list-style:none;margin:0;padding:0;max-height:216px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;}
+  .board.shut ol,.board ol:empty{display:none;}
+  .board li button{width:100%;height:27px;gap:14px;}
+  .board li span{flex:1;white-space:nowrap;}
+  .board li em{font-style:normal;}
+  .board li.new button,.board li.on button{color:var(--lit);}
+  .board li.lost button{opacity:.6;cursor:default;}
+  .card{display:contents;}
+  .card[hidden],.board:not(.shut) dl{display:none;}
+  .board #cardName{height:36px;justify-self:start;color:var(--lit);white-space:nowrap;}
+  .card dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,auto);gap:2px 6px;justify-content:start;margin:-3px 0 0;padding:0 6px;}
+  .card dd{margin:0;padding-right:8px;color:var(--lit);white-space:nowrap;}
+  .clock{height:36px;margin:0;padding:0 6px;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .clock b{font-weight:400;color:var(--lit);}
+  @media(max-width:350px){.bar{gap:4px}.bar div button{width:34px}.panel #buildBtn{padding:0 8px 0 6px;gap:5px}#buildBtn.extra .word{display:none}.panel .keys button{font-size:11px}}
+  @media(max-height:520px){.panel{margin-right:0;max-width:390px}}
+</style>
+<div class="top">
+  <section class="board shut" id="board" aria-label="Planets">
+    <button type="button" id="boardHandle" aria-expanded="false" aria-controls="planetList" aria-label="Planets, 0"><i data-icon="ringed"></i><b id="planetCount">0</b></button>
+    <div class="card" id="card" hidden><button type="button" id="cardName" aria-label="Stop following"><span></span><i data-icon="close"></i></button><dl></dl></div>
+    <ol id="planetList"></ol>
+  </section>
+  <p class="clock" role="timer" aria-label="Time passed"><b id="years">0.0</b>Earth years</p>
+</div>
+<p class="say" id="say" aria-live="polite"></p>
+<div class="panel" id="panel">
+  <div class="bar">
+    <button type="button" id="buildBtn" data-kind="rock" aria-expanded="false" aria-controls="tray"><span class="now"><i data-icon="rock"></i><i data-icon="earth"></i><i data-icon="planet"></i><i data-icon="ice"></i></span><span class="word">Build</span><b id="buildSpeed"></b></button>
+    <div role="group" aria-label="Time" id="timeKeys">
+      <button type="button" id="slowBtn" aria-pressed="false" aria-label="Slow down to 0.5 times">0.5x</button>
+      <button type="button" id="pauseBtn" aria-label="Pause"><i data-icon="pause"></i><i data-icon="play"></i></button>
+      <button type="button" id="fastBtn" aria-pressed="false" aria-label="Speed up to 2 times">2x</button>
+    </div>
+    <div role="group" aria-label="View">
+      <button type="button" id="zoomOutBtn" aria-label="Zoom out"><i data-icon="minus"></i></button>
+      <button type="button" id="zoomInBtn" aria-label="Zoom in"><i data-icon="plus"></i></button>
+      <button type="button" id="centreBtn" aria-label="Centre on the star"><i data-icon="centre"></i></button>
+    </div>
+  </div>
+  <div class="tray" id="tray" role="group" aria-label="Build" hidden>
+    <div class="keys">
+      <button type="button" id="rockBtn" aria-pressed="true"><i data-icon="rock"></i>Rock</button>
+      <button type="button" id="earthBtn" aria-pressed="false"><i data-icon="earth"></i>Earth</button>
+      <button type="button" id="jupiterBtn" aria-pressed="false"><i data-icon="planet"></i>Jupiter</button>
+      <button type="button" id="moonBtn" aria-label="Add a moon"><i data-icon="moon"></i>Moon</button>
+      <button type="button" id="iceBtn" aria-pressed="false"><i data-icon="ice"></i>Ice</button>
+      <button type="button" id="launchBtn" aria-pressed="false" aria-label="Launch speed, now 1 times. Tap for 2 times"><b>1x</b>Launch</button>
+      <button type="button" id="flipBtn" aria-label="Flip orbit. Next one goes anticlockwise"><i data-icon="orbit"></i>Flip</button>
+    </div>
+    <div class="more">
+      <div class="pick"><span id="starName" aria-hidden="true">Sun</span><i data-icon="tiny"></i><select id="starSelect" aria-label="Star type">
+        <optgroup label="Small and cool"><option value="brown">Brown dwarf</option><option value="red">Red dwarf</option><option value="orange">Orange dwarf</option></optgroup>
+        <optgroup label="Sun-like and hotter"><option value="yellow" selected>Sun</option><option value="twin">Twin suns</option><option value="white">White star</option><option value="blue">Blue star</option></optgroup>
+        <optgroup label="Giants"><option value="rgiant">Red giant</option><option value="bsuper">Blue supergiant</option><option value="rsuper">Red supergiant</option></optgroup>
+        <optgroup label="Dead stars"><option value="wdwarf">White dwarf</option><option value="neutron">Neutron star</option><option value="hole">Black hole</option></optgroup>
+      </select></div>
+      <div class="pick"><span aria-hidden="true">Scenes</span><i data-icon="tiny"></i><select id="sceneSelect" aria-label="Load a scene">
+        <option value="" selected>Scenes</option><option value="solar">Solar system</option><option value="asteroids">Asteroid belt</option><option value="binary">Binary star</option>
+      </select></div>
+      <span id="countLabel">0 pixels</span>
+      <button type="button" id="resetBtn"><i data-icon="reset"></i>Reset</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+// --- pixel icons: one character per pixel, drawn as crisp SVG squares ---
+const ICON_INK = { o:'#ff9a3c', y:'#ffd65a', w:'#fff6cf', r:'#d9552b', b:'#6fc3f2', d:'#3a78c9', g:'#a9a4c4', k:'#6a6590', l:'#f4f1ff', c:'#a9dcf8', e:'#5fb466', h:'#c98d66', m:'#94614a', j:'#5e3b31' };
+const ICONS = {
+  tiny:['lllll','.lll.','..l..'],
+  rock:['...hhm...','.hhhmmm..','hhmhhmmj.','hhhhmmmmj','hmhhmmjmj','.mmmmmmj.','..mmjjj..'],
+  ringed:['...ggg...','..ggggg..','l.ggggg.l','lllllllll','..ggggg..','...ggg...'],
+  planet:['....oooo....','..oowwyyoo..','..owyyyyoo..','.oyyyyyyoor.','.rrrrrrrrrr.','.oyyyyyooor.','.ooooooooor.','..rrrrrrrr..','..ooooorrr..','....rrrr....'],
+  earth:['...bbb...','.beebbbb.','.eeeebbbd','beeebbeed','bbeebbeed','bbbebbedd','.bbebbbd.','.bbbbbdd.','...ddd...'],
+  ice:['.....ll.....','....llcc....','..l.lccb.l..','.lcl.cb.lcb.','.lccllccccb.','lcccclccccbb','lcclccccbccb','.ccccccbbcb.','..cbccbbbb..','....bbbb....'],
+  pause:['ll..ll','ll..ll','ll..ll','ll..ll','ll..ll','ll..ll','ll..ll'],
+  play:['y.....','yyy...','yyyyy.','yyyyyy','yyyyy.','yyy...','y.....'],
+  close:['l...l','.l.l.','..l..','.l.l.','l...l'],
+  minus:['.......','.......','.......','lllllll','.......','.......','.......'],
+  plus:['...l...','...l...','...l...','lllllll','...l...','...l...','...l...'],
+  centre:['ll.....ll','l.......l','...yyy...','..ywyyo..','..yyyyo..','..yyyoo..','...ooo...','l.......l','ll.....ll'],
+  moon:['...llll...','..llllgg..','.llkkllgg.','.llkkllggk','llllllgggk','lllkllgkgk','.llllllggk','.lgkllggk.','..llgggk..','...ggkk...'],
+  orbit:['...cccccc...','..cc....cc..','.cc......cc.','.c...yy...c.','.c..yyoo..c.','.c..yyoo.lll','.cc..oo...l.','..cc........','...ccccc....'],
+  reset:['...llll..l','..ll..llll','.ll....lll','.l....llll','.l........','.l......l.','.ll....ll.','..ll..ll..','...llll...'],
+};
+for (const el of document.querySelectorAll('[data-icon]')){
+  const rows = ICONS[el.dataset.icon], w = rows[0].length, h = rows.length;
+  let rects = '';
+  rows.forEach((row,y)=>[...row].forEach((c,x)=>{ if (ICON_INK[c]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${ICON_INK[c]}"/>`; }));
+  el.outerHTML = `<svg class="px i-${el.dataset.icon}" aria-hidden="true" width="${w*2}" height="${h*2}" viewBox="0 0 ${w} ${h}">${rects}</svg>`;
+}
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+let W, H, DPR;
+const ZOOM = 0.13;
+const PANEL_PX = 90;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+}
+window.addEventListener('resize', ()=>{ resize(); });
+resize();
+
+function worldW(){ return W / ZOOM; }
+function worldH(){ return H / ZOOM; }
+function sunCenter(){ return { x: worldW()/2, y: (H - PANEL_PX*0.5) * 0.40 / ZOOM }; }
+
+// --- camera: pan + zoom, independent of the simulation ---
+let camCenter = { x: 0, y: 0 }; // world point rendered at the screen's center
+let camZoom = 1;                // multiplier on top of the base ZOOM
+const CAM_ZOOM_MAX = 14;
+function effZoom(){ return ZOOM * camZoom; }
+function screenToWorld(p){
+  const ez = effZoom();
+  return { x: (p.x - W/2)/ez + camCenter.x, y: (p.y - H/2)/ez + camCenter.y };
+}
+
+function hash(x, y, z){
+  let h = Math.sin(x*127.1 + y*311.7 + z*74.7) * 43758.5453;
+  return h - Math.floor(h);
+}
+function hexToRgb(hex){
+  const n = parseInt(hex.replace('#',''), 16);
+  return [(n>>16)&0xff, (n>>8)&0xff, n&0xff];
+}
+const PX = 4;              // one pixel's world size, and the width of the Earth
+// Sizes are true to life: one pixel is one Earth, Jupiter is 11 across and the
+// Sun 109. Everything about the star and the distances is stretched by SPACE to
+// make room for it. (Distances are still squeezed: really 1 AU is 107 Suns.)
+const SPACE = 109*PX/2/43;
+const SUN_R = 43*SPACE, AU = 190*SPACE;   // the Sun's radius and Earth's distance
+const MAP_EDGE = 30*AU, LOST = MAP_EDGE*1.12;   // the map ends at Neptune's distance; a little past that, things are gone
+const PIXEL_MASS = 6;      // mass of one full pixel ("unit")
+const MAX_PIXELS = 560;
+const MAX_SPEED = 90;      // last-ditch ceiling, well above any real orbit
+const G = 0.84;
+const SUN_GM = 8.18*8.18*AU; // the Sun's pull. This sets Earth's speed, and with it how hard things hit
+let mutualPull = 1;        // how hard bodies tug on each other; the solar system scene lowers it
+
+// ------------------------------------------------------------------ stars --
+// Each is modelled on a real star, with its real radius, mass and brightness
+// next to the Sun's:
+//   brown Luhman 16A    red Proxima Centauri   orange Epsilon Eridani
+//   white Sirius A      blue Regulus           rgiant Arcturus
+//   bsuper Rigel        rsuper Betelgeuse      wdwarf Sirius B
+//   hole Cygnus X-1
+// Two can't be drawn to size: a neutron star would be 1/500 of a pixel and
+// the hole 1/100, so they are shown just big enough to see.
+//   size, mass, light   Sun = 1
+//   lapse years go by this much faster round the giants, whose orbits take centuries
+//   ramp  surface colours, hottest first       glow  halo colour
+//   lick  height of the flames on the rim      grain size of surface cells
+const STARS = {
+  brown:  { name:'Brown dwarf',      size:0.102, mass:0.034, light:2.2e-5, lapse:1, lick:0.03, grain:0.16, spots:0.0, spin:0.50, halo:2.2, glowA:0.30,
+            ramp:['#e07a5a','#b4473f','#84303c','#5a2036','#38152a'], glow:[190,70,70] },
+  red:    { name:'Red dwarf',        size:0.154, mass:0.122, light:0.0016, lapse:1, lick:0.16, grain:0.20, spots:0.5, spin:0.22, halo:3.4, glowA:0.48,
+            ramp:['#ffd9a0','#ff9a5c','#f2603a','#c93a26','#8f2018'], glow:[255,96,56] },
+  orange: { name:'Orange dwarf',     size:0.735, mass:0.82, light:0.34, lapse:1, lick:0.10, grain:0.22, spots:0.25, spin:0.14, halo:3.9, glowA:0.52,
+            ramp:['#fff0c4','#ffc878','#ffa347','#f0792a','#c4501a'], glow:[255,160,80] },
+  yellow: { name:'Sun',              size:1, mass:1, light:1, lapse:1, lick:0.12, grain:0.24, spots:0.2, spin:0.12, halo:4.2, glowA:0.55,
+            ramp:['#fffbe8','#fff0b8','#ffd980','#ffbe55','#f09436'], glow:[255,190,105] },
+  twin:   { name:'Twin suns',        size:1, mass:2, light:1, lapse:1, pair:true, lick:0.12, grain:0.24, spots:0.2, spin:0.12, halo:3.2, glowA:0.50,
+            ramp:['#fffbe8','#fff0b8','#ffd980','#ffbe55','#f09436'], glow:[255,190,105] },
+  white:  { name:'White star',       size:1.71, mass:2.06, light:25.4, lapse:2, lick:0.07, grain:0.26, spots:0.0, spin:0.40, halo:4.6, glowA:0.55,
+            ramp:['#ffffff','#f4f7ff','#dbe6ff','#bacdfb','#93aeec'], glow:[190,212,255] },
+  blue:   { name:'Blue star',        size:3.9, mass:4, light:320, lapse:4, lick:0.09, grain:0.28, spots:0.0, spin:0.50, halo:4.8, glowA:0.62, wind:16,
+            ramp:['#ffffff','#dcebff','#a9ccff','#76a8ff','#4a7cf0'], glow:[110,165,255] },
+  rgiant: { name:'Red giant',        size:25.4, mass:1.08, light:170, lapse:10, lick:0.10, grain:0.10, spots:0.3, spin:0.03, halo:2.9, glowA:0.50, wobble:0.05,
+            ramp:['#ffe0a6','#ffb066','#f5803f','#d4552a','#9c3419'], glow:[255,120,60] },
+  bsuper: { name:'Blue supergiant',  size:75, mass:21, light:120000, lapse:3, lick:0.10, grain:0.13, spots:0.0, spin:0.14, halo:3.2, glowA:0.62, wind:60, wobble:0.02,
+            ramp:['#ffffff','#e3efff','#b9d6ff','#8ab6ff','#5c8ff5'], glow:[120,175,255] },
+  rsuper: { name:'Red supergiant',   size:764, mass:16.5, light:100000, lapse:4, lick:0.12, grain:0.065, spots:0.45, spin:0.015, halo:2.5, glowA:0.50, wobble:0.10,
+            ramp:['#ffd394','#ff9a50','#ea6530','#b83e1e','#7a2413'], glow:[255,92,44] },
+  wdwarf: { name:'White dwarf',      size:0.0084, mass:1.02, light:0.056, lapse:1, dense:true, lick:0.0,  grain:0.30, spots:0.0, spin:0.30, halo:7.5, glowA:0.60,
+            ramp:['#ffffff','#f4fbff','#ddf0ff','#c0e0ff','#9cc9fa'], glow:[185,222,255] },
+  neutron:{ name:'Neutron star',     size:1.7e-5, mass:1.4, light:0.25, lapse:1, dense:true, lick:0.0,  grain:0.4,  spots:0.0, spin:1.0,  halo:9.0, glowA:0.70, beams:true, lens:16,
+            ramp:['#ffffff','#eaf6ff','#c9e6ff','#a6d2ff','#86b8ff'], glow:[130,190,255] },
+  hole:   { name:'Black hole',       size:0.56, mass:21.2, light:1.4, lapse:1, dense:true, lick:0,    grain:0,    spots:0,   spin:0,    halo:5.2, glowA:0.42, hole:true, lens:62,
+            ramp:['#fffaf0','#ffe2a0','#ffb04a','#ee6a20','#8f2a10'], glow:[255,140,60] },
+};
+let starKind = 'yellow';
+let sun;
+function makeSun(){
+  const c = sunCenter(), s = { ...STARS[starKind] };
+  // Up to the Sun's size stars are drawn true to it. Past that they grow more
+  // gently, or Betelgeuse alone would overfill the map; as it is, its edge falls
+  // at 3.55 AU on the ruler, which is where it really is.
+  s.r = SUN_R*(s.size > 1 ? Math.pow(s.size, 0.414) : s.size); if (s.lens) s.lens *= SPACE;
+  // Four distances from the star's centre, at 0.25, 0.5, 1 and 1.7 AU for the
+  // Sun, and moved in or out by a star's real brightness. The floors keep each
+  // zone clear of the star's own surface: drawn to size the Sun reaches 0.23 AU,
+  // so its melting zone runs out to 0.35. The supergiants' real zones lie hundreds
+  // of AU out, so theirs are held to what the map can show.
+  const Z = AU*Math.min(17.5, Math.sqrt(s.light)), melt = Math.max(0.25*Z, s.r*1.55), warm = Math.max(0.5*Z, s.r*1.9, melt*1.2), evap = Math.max(Z, s.r*2.2, warm*1.1), frost = Math.max(1.7*Z, evap*1.35);
+  // Two equal stars going round the point midway between them, always exactly
+  // opposite each other. From afar their light and pull add up.
+  if (s.pair){ s.sep = s.r*3.2; s.omega = Math.sqrt(SUN_GM*s.mass*s.lapse**2/s.sep**3); s.twin = [{}, {}]; }
+  s.edge = s.pair ? s.sep/2 + s.r : s.r;       // how far out the star, or the pair, reaches
+  s.far = s.pair ? Math.SQRT2 : 1;             // two suns warm things this much further out
+  s.soft = s.dense && !s.hole ? 20 : 6;        // where the pull stops rising
+  s.bite = s.dense && !s.hole ? 9 : s.r;       // anything inside this is swallowed
+  // a view that shows both the star and its zones
+  s.view = s.pair ? 2.7*AU : Math.min(27*AU, Math.max(700, Math.sqrt(6.9*s.r*0.92*frost), 0.4*frost));
+  // fed: matter swallowed so far; flare: brief brightening when it eats
+  return { ...s, x: c.x, y: c.y, r0: s.r, fed: 0, flare: 0, zone: { melt, warm, evap, frost } };
+}
+const sunK = () => SUN_GM*sun.mass*sun.lapse*sun.lapse;
+
+// where the two stars of a pair are at time t (in full steps)
+function placeTwins(t){
+  if (!sun.twin) return;
+  const a = -sun.omega*t*DT*SUB, c = Math.cos(a), n = Math.sin(a), d = sun.sep/2, v = d*sun.omega;
+  sun.twin.forEach((q, k) => { const w = k ? -1 : 1; q.x = sun.x+c*d*w; q.y = sun.y+n*d*w; q.vx = n*v*w; q.vy = -c*v*w; });
+}
+// the nearest star's centre, its own motion, and how far off it is
+const nearest = { x:0, y:0, vx:0, vy:0, r:0 };
+function nearStar(x, y){
+  let q = sun, r = Math.hypot(x-sun.x, y-sun.y);
+  if (sun.twin){ const [a, b] = sun.twin, da = Math.hypot(x-a.x, y-a.y), db = Math.hypot(x-b.x, y-b.y); q = da < db ? a : b; r = Math.min(da, db); }
+  nearest.x = q.x; nearest.y = q.y; nearest.vx = q.vx||0; nearest.vy = q.vy||0; nearest.r = r;
+  return nearest;
+}
+// the distance that would feel as warm from a single star
+function lightDist(x, y){
+  if (!sun.twin) return Math.hypot(x-sun.x, y-sun.y);
+  const [a, b] = sun.twin;
+  return 1/Math.sqrt(1/((x-a.x)**2+(y-a.y)**2+1) + 1/((x-b.x)**2+(y-b.y)**2+1));
+}
+
+// Gravity toward the star at distance r: plain inverse-square, so a lap takes
+// exactly as long as Kepler's law says. A black hole uses the standard
+// Paczynski-Wiita form, which blows up at the horizon and leaves no stable
+// orbit inside 3 radii.
+function sunAccelMag(r){
+  const K = sunK();
+  if (sun.hole){ const d = Math.max(r - sun.r, sun.r*0.2); return K/(d*d); }
+  return K/(r*r + sun.soft*sun.soft);
+}
+// the same as a vector at a point, with both stars of a pair pulling separately
+const pullAt = [0, 0];
+function starPull(x, y){
+  if (sun.twin){
+    const K = sunK()/2; pullAt[0] = pullAt[1] = 0;
+    for (const q of sun.twin){
+      const dx = q.x-x, dy = q.y-y, r = Math.sqrt(dx*dx+dy*dy) || 1e-4;
+      let g = K/(r*r + sun.soft*sun.soft)/r; if (r < sun.r) g *= (r/sun.r)**3;
+      pullAt[0] += g*dx; pullAt[1] += g*dy;
+    }
+    return pullAt;
+  }
+  const dx = sun.x-x, dy = sun.y-y, r = Math.sqrt(dx*dx+dy*dy) || 1e-4;
+  let g = sunAccelMag(r)/r;
+  if (!sun.hole && r < sun.r) g *= (r/sun.r)**3;   // inside a star only the part below you pulls
+  pullAt[0] = g*dx; pullAt[1] = g*dy;
+  return pullAt;
+}
+// potential energy matching sunAccelMag, used to tell how far a body will travel
+function sunPotential(r){
+  const K = sunK();
+  return sun.hole ? -K/Math.max(r - sun.r, sun.r*0.2) : -(K/sun.soft)*Math.atan(sun.soft/Math.max(r, 1e-6));
+}
+// the temperature starlight alone holds bare rock at: nothing past the warm zone,
+// a dull glow at its edge, molten inside the melting zone, white hot at the surface
+function warmth(r){
+  const { melt, warm } = sun.zone;
+  if (r >= warm*1.15) return 0;
+  if (r >= warm) return 0.22*(1 - (r-warm)/(warm*0.15));
+  if (r >= melt) return 0.70 - 0.48*(r-melt)/(warm-melt);
+  return Math.min(1, 1 - 0.30*(r-sun.r)/Math.max(1, melt-sun.r));
+}
+function idealCircularSpeedAt(r){ return Math.sqrt(sunAccelMag(r) * r); }
+
+// ----------------------------------------------------------------- pixels --
+const ROCK = ['#a39d94','#8b857e','#7c8086','#96907f','#74706b','#aaa49c'];
+const ICE = ['#e9f8ff','#cdeafc','#aad6f4','#ddf3ff'];
+const MOON = ['#d8d4cc','#b9b4ab','#c9c5bd','#9f9a92'];
+const WORLDS = {
+  mercury:['#9a9088','#857b74','#aaa198'], venus:['#e3c27c','#d3a95e','#efd79c'], earth:['#356fb4','#3f7fc8','#4e9a55','#5aa860','#e6eff5'],
+  mars:['#c1613a','#a94d2e','#d47c50'], jupiter:['#d9b48c','#b98058','#ecd6b4','#c79a70'], saturn:['#e6cd94','#d2b272','#f1e0b2'],
+  uranus:['#9bdbe0','#84c9d3','#b4e8e9'], neptune:['#4467d8','#3a56bd','#5f82ea'],
+};
+let pixels = [];
+let nextClumpId = 1, nextUid = 1;
+
+// a pixel's width and mass both follow its area, so rock has one density at
+// every size: twice the mass is always twice the area
+function makePixel(x, y, vx, vy, units, o){
+  return {
+    x, y, vx, vy, units, size: PX*Math.sqrt(units), mass: PIXEL_MASS*units,
+    temp: o.ice ? 0 : 1, minTemp: o.minTemp || 0,
+    water: !!o.ice,           // made of water, frozen unless `liquid`
+    liquid: false, thaw: 0, boil: 0, scald: 0,
+    bake: 0, dust: 0,         // time spent in the melting zone; dust counts up once it has come apart
+    base: o.colors[Math.floor(Math.random()*o.colors.length)],
+    seed: Math.floor(Math.random()*4096),
+    clumpId: o.clumpId || nextClumpId++, uid: nextUid++, wreck: o.wreck || null,
+    reach: o.reach || Math.min(MAP_EDGE, sun.view*3.9),   // how far from the star this may wander (see leash)
+    wx: x, wy: y,             // where it was one small move ago
+    mid1x: x, mid1y: y, mid2x: x, mid2y: y,
+    goo: 0, strand: 0, anchor: null, goob: 0,
+    tail: 10,                 // length of its trail while flying; short for minor debris
+    free: o.free || 0,        // full steps before it can stick to anything again
+    born: calendar(),
+    touch: 0, bonds: 0, trail: [], age: 0, fall: 0, px: x, py: y, i: 0
+  };
+}
+const PACK = 0.84;      // share of a settled body's circle that its pixels fill
+const unitsFor = scale => Math.pow(scale, 1.6);
+// the drop size for a body this many Earths across, found by halving
+const scaleFor = wide => { let lo = 0, hi = 4*wide*wide+1; for (let k=0;k<40;k++){ const m = (lo+hi)/2; if (bodyRadius(m) < wide*PX/2) lo = m; else hi = m; } return wide <= 1 ? Math.pow(wide*wide, 1/1.6) : Math.pow(lo, 1/1.6); };
+const bodyRadius = units => units < 1.6 ? PX*0.5*Math.sqrt(units) : PX*0.5*Math.sqrt(units/PACK);
+const SPAWN_MAX = 90;
+
+// Bodies arrive as a loose molten swarm of separate pixels, already packed at
+// roughly the right spacing, that falls together under its own gravity.
+function spawnBody(x, y, vx, vy, scale, o = {}){
+  const room = MAX_PIXELS - pixels.length;
+  if (room <= 0) return null;
+  const units = unitsFor(scale);
+  // as the pixel budget runs down, new bodies use fewer, chunkier pixels
+  const n = Math.max(1, Math.min(Math.round(units), SPAWN_MAX, Math.max(7, Math.floor(room*0.22)), room));
+  const r = Math.hypot(x - sun.x, y - sun.y);
+  const opt = { ice: o.ice, colors: o.colors || (o.ice ? ICE : ROCK), minTemp: o.minTemp, clumpId: nextClumpId++, reach: Math.min(MAP_EDGE, o.reach || Math.max(sun.view*3.9, r*1.5)) };
+  const R = bodyRadius(units)*1.22, way = (x-sun.x)*vy-(y-sun.y)*vx < 0 ? -1 : 1, spin = n > 1 ? 0.009*Math.pow(4, Math.random())*way : 0, turn = Math.random()*6.283;
+  let last = null;
+  for (let k=0; k<n; k++){
+    const d = n > 1 ? R*Math.sqrt((k+0.5)/n) : 0, a = turn + k*2.39996; // sunflower spacing: even everywhere, no overlaps
+    const ox = Math.cos(a)*d, oy = Math.sin(a)*d;
+    pixels.push(last = makePixel(x+ox, y+oy, vx - oy*spin, vy + ox*spin, units/n, opt));
+    // colour in patches (or cloud belts) rather than speckles
+    const f = o.belts ? noise(oy/R*2.6+turn*9, 3) : noise(ox/R*1.5+turn*9, oy/R*1.5+5);
+    last.base = opt.colors[Math.max(0, Math.min(opt.colors.length-1, Math.floor((f-0.12)/0.76*opt.colors.length)))];
+  }
+  return last;
+}
+
+function reset(){
+  newSystem();
+  epoch = steps; yearsGone = 0; part = owed = beat = 0;
+  mutualPull = 1;
+  sceneR = 0;
+  sun = makeSun(); placeTwins(steps);
+  pixels = []; bonds.clear(); goo.clear(); moons.clear(); bends.clear(); wakes.clear(); sparks.length = 0; blasts.length = 0; air.clear();
+  nextClumpId = 1;
+  frameStar();
+  updateCount();
+}
+
+// zoom so a circle of this radius around the star just fits the space above the panel
+let sceneR = 0;
+// height of the view above the panel (sideways, the panel sits off to one side)
+const skyHeight = () => H < 520 ? H : document.getElementById('panel').getBoundingClientRect().top;
+function fitZoom(radius){
+  const top = skyHeight();
+  camZoom = clampZoom(Math.min(W/2, top/2) * 0.96 / (radius*ZOOM));
+  camCenter = { x: sun.x, y: sun.y - (top/2 - H/2)/effZoom() };
+  camGoal = null; follow = null;
+}
+function frameStar(){ fitZoom(Math.max(sceneR, sun.view)); }
+
+// Swap the star but keep every planet. Real stars differ so much that the whole
+// system is stretched or shrunk to match the new one, so each planet stays
+// where it was on screen, going at the right speed for its new star.
+function setStar(kind, reframe = true){
+  if (!STARS[kind]) return;
+  const old = clumpInfo(), before = new Map(), was = sun.view;
+  for (const [id, a] of old) before.set(id, idealCircularSpeedAt(Math.hypot(a.x-sun.x, a.y-sun.y)));
+  yearsGone = calendar(); epoch = clock();
+  starKind = kind;
+  const at = { x: sun.x, y: sun.y };
+  sun = Object.assign(makeSun(), at); placeTwins(clock());
+  let far = 1; for (const a of old.values()) far = Math.max(far, Math.hypot(a.x-sun.x, a.y-sun.y));
+  const f = Math.min(sun.view/was, Math.max(1, MAP_EDGE/far));   // but nothing is pushed off the map
+  for (const p of pixels){
+    const m = moons.get(p.clumpId), a = (m && old.get(m.host)) || old.get(p.clumpId); // moons keep step with their planet
+    const ex = (a.x-sun.x)*(f-1), ey = (a.y-sun.y)*(f-1), k = idealCircularSpeedAt(Math.hypot(a.x-sun.x, a.y-sun.y)*f) / before.get(a.id) - 1;
+    for (const c of ['x','px','ox','wx','mid1x','mid2x']) p[c] += ex;
+    for (const c of ['y','py','oy','wy','mid1y','mid2y']) p[c] += ey;
+    p.vx += a.vx*k; p.vy += a.vy*k; p.reach = Math.min(MAP_EDGE, p.reach*f); p.bake = 0; p.trail.length = 0;
+  }
+  sparks.length = blasts.length = 0; wakes.clear(); laps.clear(); sceneR *= f;
+  starSprite.key = '';
+  const pick = document.getElementById('starSelect'); pick.value = kind; document.getElementById('starName').textContent = pick.selectedOptions[0].text;
+  if (reframe && !follow) frameStar();
+}
+
+// Seen from above the Sun's north pole, real planets go anticlockwise.
+// radius is the average distance. For an ellipse, o.e says how stretched it is and
+// o.past how far round it already is from its nearest point to the star.
+function spawnPlanetAt(radius, angle, scale, o = {}){
+  const way = o.way || -1, e = o.e || 0, past = o.past || 0, p0 = radius*(1-e*e), r = p0/(1+e*Math.cos(past)), pace = idealCircularSpeedAt(p0);
+  const c = Math.cos(angle), s = Math.sin(angle), out = pace*e*Math.sin(past), speed = pace*(1+e*Math.cos(past))*way;
+  const at = { x: sun.x + c*r, y: sun.y + s*r, vx: c*out - s*speed, vy: s*out + c*speed, m: PIXEL_MASS*unitsFor(scale) };
+  const p = spawnBody(at.x, at.y, at.vx, at.vy, scale, o);
+  if (!p) return null;
+  if (o.name) known.set(p.clumpId, o.name);
+  if (o.name === 'Earth') worlds.set(p.clumpId, 'earth');
+  if (o.day) clocks.set(p.clumpId, EARTH.spin/o.day*way);
+  return { ...at, id: p.clumpId, R: bodyRadius(unitsFor(scale)) };
+}
+function spawnMoon(h, orbit, u, angle, way, o){ // h: the planet, as { id, x, y, vx, vy, m }
+  const v = Math.sqrt(G*h.m/orbit)*way, c = Math.cos(angle), n = Math.sin(angle);
+  const p = spawnBody(h.x+c*orbit, h.y+n*orbit, h.vx-n*v, h.vy+c*v, Math.pow(u, 1/1.6), o);
+  if (p) moons.set(p.clumpId, { host: h.id, a: orbit, name: o.name });
+  return p;
+}
+
+// Our own planets, from NASA's fact sheets. Width and mass in Earths, distance
+// in AU, day in Earth days (minus spins backwards). lon and rate are JPL's mean
+// longitude at the start of 2000 and its change per century, in degrees, which
+// say where each one is right now; e is how stretched its orbit is and peri which
+// way its nearest point lies. Moons: name, distance in planet radii, width
+// in Earths, colour. Those of Uranus and Triton go round the other way.
+const GREY = '#c4c6cc';
+const SOLAR = [
+  { name:'Mercury', au:0.387, wide:0.383, mass:0.055, day:58.6,  lon:252.25, rate:149472.674, e:0.2056, peri:77.46 },
+  { name:'Venus',   au:0.723, wide:0.950, mass:0.815, day:-243,  lon:181.98, rate:58517.815, e:0.0068, peri:131.6 },
+  { name:'Earth',   au:1,     wide:1,     mass:1,     day:1,     lon:100.46, rate:35999.372, e:0.0167, peri:102.94, moons:[['Moon',60.3,0.273,'#c9c9c9']] },
+  { name:'Mars',    au:1.524, wide:0.532, mass:0.107, day:1.03,  lon:-4.55,  rate:19140.303, e:0.0934, peri:-23.94, moons:[['Phobos',2.76,0.03,'#8d7f74'],['Deimos',6.91,0.02,'#9a8d80']] },
+  { name:'Jupiter', au:5.203, wide:11.2,  mass:318,   day:0.41,  lon:34.40,  rate:3034.746, e:0.0484, peri:14.73, belts:true, moons:[['Io',5.90,0.286,'#e8cf6e'],['Europa',9.39,0.246,'#e8dfd0'],['Ganymede',14.97,0.413,'#a8998a'],['Callisto',26.3,0.377,'#7d7168']] },
+  { name:'Saturn',  au:9.537, wide:9.45,  mass:95.2,  day:0.44,  lon:49.95,  rate:1222.494, e:0.0539, peri:92.6, belts:true, moons:[['Mimas',3.08,0.031,GREY],['Enceladus',3.95,0.04,'#f2f6fa'],['Tethys',4.89,0.083,GREY],['Dione',6.26,0.088,GREY],['Rhea',8.74,0.12,GREY],['Titan',20.3,0.404,'#e0a24e'],['Iapetus',59.1,0.115,'#8f8a84']] },
+  { name:'Uranus',  au:19.19, wide:4.01,  mass:14.5,  day:-0.72, lon:313.24, rate:428.482, e:0.0473, peri:170.95, belts:true, back:true, moons:[['Miranda',5.08,0.037,GREY],['Ariel',7.47,0.091,GREY],['Umbriel',10.4,0.092,'#8a8a90'],['Titania',17.1,0.124,GREY],['Oberon',22.8,0.119,'#b5a9a4']] },
+  { name:'Neptune', au:30.07, wide:3.88,  mass:17.1,  day:0.67,  lon:-55.12, rate:218.459, e:0.0086, peri:44.96, belts:true, moons:[['Triton',14.3,0.212,'#dcc6c0','back']] },
+];
+const BOOK = new Map(SOLAR.map(q => [q.name, q]));
+function addWorld(name){
+  const q = BOOK.get(name), centuries = (Date.now()/864e5 - 10957.5)/36525, mean = (q.lon + q.rate*centuries - q.peri)*Math.PI/180;
+  let E = mean; for (let k=0;k<12;k++) E = mean + q.e*Math.sin(E);   // Kepler's equation
+  const past = 2*Math.atan2(Math.sqrt(1+q.e)*Math.sin(E/2), Math.sqrt(1-q.e)*Math.cos(E/2)), angle = -(q.peri*Math.PI/180 + past);
+  const h = spawnPlanetAt(q.au*AU, angle, scaleFor(q.wide), { colors: WORLDS[name.toLowerCase()], belts: q.belts, day: q.day, name, e: q.e, past });
+  if (!h) return;
+  const R = q.wide*PX/2;
+  for (const [moon, a, wide, tint, back] of q.moons||[]){
+    const orbit = Math.max(a*R, R + PX*(a > 5 ? 3 : 1.6));   // Mars is so small its two would sit inside it
+    spawnMoon(h, orbit, wide*wide, Math.random()*6.283, back || q.back ? 1 : -1, { colors:[tint], name: moon });
+  }
+  return { ...h, angle, e: q.e, past };
+}
+// rocks spread evenly over a ring, leaving out any that fail the test
+function scatter(n, lo, hi, make, keep = () => true){
+  for (let k=0, tries=0; k<n && tries<n*9; tries++){
+    const au = Math.sqrt(lo*lo + Math.random()*(hi*hi-lo*lo)); if (!keep(au)) continue; k++;
+    make(au, Math.random()*6.283);
+  }
+}
+// The main belt. Jupiter's rhythm has swept narrow lanes clear at 2.50, 2.82 and
+// 2.96 AU (the Kirkwood gaps); stony grey-brown rock inside, dark carbon outside.
+const BELT_E = 0.03;
+function addBelt(n, big){
+  const STONY = ['#a8917a','#97836f','#b7a28a'], DARK = ['#6d6a68','#5c5a5b','#7a7673'];
+  scatter(n, 2.08, 3.27, (au, a) => spawnPlanetAt(au*AU, a, Math.pow((0.12+Math.random()*big)**2, 1/1.6), { colors: au < 2.7 ? STONY : DARK, ice: iceMode, e: Math.random()*BELT_E, past: Math.random()*6.283 }),
+    au => Math.abs(au-2.5) > 0.035 && Math.abs(au-2.82) > 0.03 && Math.abs(au-2.96) > 0.025);
+}
+
+function loadPreset(name){
+  const star = name === 'binary' ? 'twin' : 'yellow';
+  if (starKind !== star) setStar(star, false);
+  reset();
+  if (name === 'solar'){
+    // True distances, sizes, moons and starting places. Planets are huge next to
+    // the space between them here, so their pull on each other is cut right back.
+    mutualPull = 0.025;
+    for (const q of SOLAR) addWorld(q.name);
+    addBelt(80, 0.12);
+    sceneR = 10.6*AU;
+  } else if (name === 'asteroids'){
+    // the belt between Mars and Jupiter, with the two swarms of Trojans that
+    // share Jupiter's orbit, a sixth of a lap ahead of it and behind
+    mutualPull = 0.025;
+    addWorld('Mars'); const j = addWorld('Jupiter');
+    addBelt(210, 0.4);
+    for (const side of [-1, 1]) for (let k=0;k<24;k++){
+      const off = (Math.random()+Math.random()-1)*0.24;
+      spawnPlanetAt(5.203*AU*(1+(Math.random()+Math.random()-1)*0.012), j.angle + side*Math.PI/3 + off, Math.pow((0.15+Math.random()*0.3)**2, 1/1.6), { colors:['#7d5a48','#6b4d40','#8a6a55'], ice: iceMode, e: j.e, past: j.past + off });   // the same ellipse as Jupiter's, a sixth of a turn round
+    }
+    sceneR = 5.9*AU;
+  } else if (name === 'binary'){
+    // two Suns in step, and planets round the pair of them. Nothing closer than
+    // about 2.4 times the gap between the stars could keep a steady orbit.
+    for (const [au, wide, w] of [[1.9,1.5,'earth'],[2.75,4,'neptune'],[3.9,10,'jupiter']]) spawnPlanetAt(au*AU, Math.random()*Math.PI*2, scaleFor(wide), { colors: WORLDS[w], belts: wide > 3, e: au > 2 ? 0.03 : 0, past: Math.random()*6.283 });
+    sceneR = 4.2*AU;
+  }
+  frameStar();
+  updateCount();
+}
+
+let shown = -1;
+function updateCount(){
+  const n = shown = pixels.length;
+  document.getElementById('countLabel').textContent = n >= MAX_PIXELS ? n + ' (full)' : n + (n === 1 ? ' pixel' : ' pixels');
+}
+
+// --- pixel starfield (sparse, tiny). Kept in screen terms, not world ones, since
+// the view can span anything from a white dwarf to Betelgeuse ---
+const stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() < 0.12 ? 1.3 : 0.75,
+  phase: Math.random()*Math.PI*2, speed: 0.4 + Math.random(), bright: Math.random() < 0.14 }));
+
+// ---------------------------------------------------------------- physics --
+// Every body is its own pixels and nothing else. Pixels in contact may not
+// overlap (that alone sets how wide a body is, at any size), a body's own
+// gravity pulls them together, and cold neighbours lock into solid rock.
+// All of it only ever moves pixels relative to each other: pushes come in
+// equal and opposite pairs, so a body can never shove itself off its orbit.
+const DT = 1/3, SUB = 7;         // seven small steps per frame
+const SELF_G = 0.5;              // surface gravity holding a body together, same at every size
+const SPACING = 0.95;            // closest two pixels may sit, as a share of their combined radii
+const SEPARATE = 1.2;            // speed limit for easing apart pixels that already overlap
+const FREEZE = 0.42, MELT = 0.6; // below FREEZE touching pixels lock solid, above MELT they flow
+const goo = new Map();           // body id -> how runny a crash has left it, 1 fading to 0
+const bonds = new Map();         // "solid" links: key -> { a, b, rest }
+let bondList = [];               // the same links as a flat list, rebuilt each frame for speed
+const bondKey = (a, b) => a.uid < b.uid ? a.uid*1048576 + b.uid : b.uid*1048576 + a.uid;
+
+// A planet's pull levels off as it grows, so counted piece by piece a shattered one
+// would pull several times harder than it did whole, and the rubble would crash
+// back with more energy than the crash ever had. So everything from one crash is
+// kept track of as a wreck, and its pieces share out the pull of the whole.
+const wreckOf = w => { while (w && w.to) w = w.to; return w && steps < w.until ? w : null; };
+function joinWreck(a, b, id){
+  const wa = a.wreck, wb = b.wreck; let w = wa;
+  if (!wa || wa !== wb){ w = { m: (wa ? wa.m : a.m) + (wb ? wb.m : b.m), until: 0, to: null }; if (wa) wa.to = w; if (wb) wb.to = w; }
+  w.until = steps + 600;                       // about 40 seconds after the last real knock
+  for (const p of pixels) if (p.clumpId === id) p.wreck = w;
+}
+function clumpInfo(){
+  const m = new Map();
+  for (const p of pixels){
+    let a = m.get(p.clumpId);
+    if (!a) m.set(p.clumpId, a = { id: p.clumpId, n:0, m:0, x:0, y:0, vx:0, vy:0, heat:0, reach:0, R:0, L:0, I:0, sea:0, bake:0 });
+    a.n++; a.bake += p.bake*p.mass; a.m += p.mass; a.x += p.x*p.mass; a.y += p.y*p.mass; a.vx += p.vx*p.mass; a.vy += p.vy*p.mass;
+    a.heat += p.temp*p.mass; a.reach += p.reach*p.mass; if (p.liquid) a.sea += p.mass; if (p.dust) a.dust = true;
+    if (p.wreck && !a.wreck) a.wreck = p.wreck = wreckOf(p.wreck);
+  }
+  for (const a of m.values()){
+    a.x /= a.m; a.y /= a.m; a.vx /= a.m; a.vy /= a.m; a.heat /= a.m; a.reach /= a.m; a.bake /= a.m;
+    a.torn = Math.max(0, Math.min(1, (a.bake-140)/240));   // how far the star has got with pulling it apart
+    a.R = bodyRadius(a.m/PIXEL_MASS);
+    // A body's pull levels off as it grows, so even a monster planet tugs on
+    // its neighbours without outweighing the star and slinging them away.
+    const k = G*a.m*mutualPull, all = a.wreck ? Math.max(1, a.wreck.m/a.m) : 1;
+    // Beside a lightweight star they pull less still, or they would outweigh it.
+    const slight = Math.min(1, sun.mass);
+    a.K = k/(1 + k*all/650)*slight;
+    if (a.wreck) a.KW = SELF_G*3.375*bodyRadius(a.m*all/PIXEL_MASS)**2/all;   // for the rest of the same wreck: the very pull that holds a whole planet together (see kick)
+    // Loose pixels and small rocks feel a much stronger tug, so planets sweep up,
+    // bend and capture what passes, without yanking each other about.
+    const u = a.m/PIXEL_MASS, kl = G*a.m*(1 + 1.8*Math.min(1, u/20));
+    a.KL = kl/(1 + kl*all/1800)*SPACE*slight; a.near = a.R*2.5 + 12;   // softened inside `near`, so what it pulls in lands no harder
+  }
+  return m;
+}
+
+const HASH = 2048, head = new Int32Array(HASH), nextIn = new Int32Array(MAX_PIXELS + 64);
+const cellX = new Int32Array(MAX_PIXELS + 64), cellY = new Int32Array(MAX_PIXELS + 64);
+const near = []; let nearN = 0;
+// list every pair within 1.35x touching distance
+function findPairs(){
+  const n = pixels.length;
+  let big = PX;
+  for (const p of pixels) if (p.size > big) big = p.size;
+  const cs = big*1.36;
+  head.fill(-1); nearN = 0;
+  for (let i=0;i<n;i++){
+    const p = pixels[i]; p.i = i;
+    if (p.dust) continue;   // a cloud: nothing to bump into
+    const cx = Math.floor(p.x/cs), cy = Math.floor(p.y/cs);
+    for (let gx=cx-1; gx<=cx+1; gx++) for (let gy=cy-1; gy<=cy+1; gy++){
+      for (let j = head[(gx*73856093 ^ gy*19349663) & (HASH-1)]; j >= 0; j = nextIn[j]){
+        if (cellX[j] !== gx || cellY[j] !== gy) continue;
+        const q = pixels[j], dx = p.x-q.x, dy = p.y-q.y, touch = (p.size+q.size)*0.5, d2 = dx*dx+dy*dy;
+        if (d2 > touch*touch*1.82) continue;
+        const c = near[nearN] || (near[nearN] = {});
+        nearN++;
+        c.a = q; c.b = p; c.touch = touch; c.d = Math.sqrt(d2);
+      }
+    }
+    cellX[i] = cx; cellY[i] = cy;
+    const h = (cx*73856093 ^ cy*19349663) & (HASH-1);
+    nextIn[i] = head[h]; head[h] = i;
+  }
+}
+
+// A moon falls round the star exactly as its planet does, and round its planet
+// under the planet's full gravity. Measured that way the star can't peel it off,
+// however crowded or close in things get.
+const moons = new Map();   // moon's body id -> { host: planet's body id, a: orbit radius }
+function moonOrbit(host, moonR, slot){ // where the nth moon should sit: clear of the ground, the air and the others
+  const sky = host.m > PIXEL_MASS*AIR_ON ? 17 : 0;
+  return host.R*1.3 + sky + moonR + PX*2 + slot*(2*moonR + PX*4);
+}
+function freeOrbit(host, moonR){ // the closest of those that no moon is already using
+  for (let k=0;;k++){ const o = moonOrbit(host, moonR, k); if (k > 60 || ![...moons.values()].some(m => m.host === host.id && Math.abs(m.a-o) < moonR*2+PX*3)) return o; }
+}
+function passMoons(from, to){ // one body has just swallowed another
+  moons.delete(from);
+  if (moons.has(to) && moons.get(to).host === from) moons.delete(to);
+  for (const m of moons.values()) if (m.host === from) m.host = to;
+}
+// a button that can't do its job right now shakes its head; screen readers get the reason
+function refuse(id, why){
+  const b = document.getElementById(id); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+  document.getElementById('say').textContent = why;
+}
+function addMoon(){
+  const info = clumpInfo(), count = new Map(), ez = effZoom();
+  for (const m of moons.values()) count.set(m.host, (count.get(m.host)||0) + 1);
+  let best = null, score = 0;
+  for (const a of info.values()){
+    if (moons.has(a.id) || a.dust || a.m < PIXEL_MASS*0.8) continue;
+    const units = a.m/PIXEL_MASS, r = Math.hypot(a.x-sun.x, a.y-sun.y), n = count.get(a.id)||0;
+    const u = Math.min(32, Math.max(0.45, units*0.05)), mr = bodyRadius(u), orbit = freeOrbit(a, mr);
+    if (orbit > r - sun.edge*1.5 || orbit > r*0.6) continue;   // no room between it and the star
+    const seen = Math.abs(a.x-camCenter.x) < W/2/ez && Math.abs(a.y-camCenter.y) < H/2/ez;
+    // biggest planet in view, sharing moons out as you add more, and steering
+    // clear of planets whose neighbours pass too close for it
+    let gap = 1e9;
+    for (const b of info.values()) if (b !== a && b.m > a.m*0.12 && !moons.has(b.id)) gap = Math.min(gap, Math.abs(Math.hypot(b.x-sun.x, b.y-sun.y) - r));
+    const sc = units/(1 + 3*n)*(seen ? 4 : 1)*(orbit + mr > gap*0.55 ? 0.02 : 1);
+    if (sc > score){ score = sc; best = { a, u, orbit }; }
+  }
+  if (!best) return refuse('moonBtn', info.size ? 'No planet has room for another moon' : 'There is no planet to give a moon yet');
+  if (pixels.length >= MAX_PIXELS) return refuse('moonBtn', 'Space is full');
+  const { a, u, orbit } = best;
+  let t = 0, clear = -1;
+  for (let k=0;k<10;k++){ // start wherever there is most elbow room
+    const c = Math.random()*6.283, x = a.x+Math.cos(c)*orbit, y = a.y+Math.sin(c)*orbit;
+    let gap = 1e9; for (const p of pixels) gap = Math.min(gap, (p.x-x)**2+(p.y-y)**2);
+    if (gap > clear){ clear = gap; t = c; }
+  }
+  spawnMoon(a, orbit, u, t, spin, { ice: iceMode, colors: iceMode ? ICE : MOON });
+  moonShown = { host: a.id, a: orbit, left: 130 };
+  updateCount();
+}
+
+const CLOSE = 165;         // how near a big planet must pass to really haul on a smaller one: about seven Jupiter radii
+// adds dt worth of gravity (star, every sizeable body, own body) to velocities
+function kick(dt){
+  const info = clumpInfo(), wells = [];
+  for (const a of info.values()) if (a.m > PIXEL_MASS*2.5 && !a.dust) wells.push(a);
+  if (wells.length > 28){ wells.sort((a,b)=>b.m-a.m); wells.length = 28; }
+  for (const w of wells) w.well = true;
+  // A small thing orbiting the other way whips past at twice the speed, far too
+  // quick for a planet's true pull to show. Up close it gets a stronger one, in
+  // step with that extra speed, so it bends in just like one going the same way.
+  const rush = (w, own, d) => { const v = ((w.vx-own.vx)**2 + (w.vy-own.vy)**2)/14, far = d/(w.R*4+130); return 1 + Math.min(16, v)/(1 + far**4); };
+  const tears = sun.dense;
+  for (const p of pixels){
+    const own = info.get(p.clumpId), moon = moons.get(p.clumpId), host = moon && info.get(moon.host);
+    const at = host || p;   // moons feel everything but their planet as if they stood on it
+    // An ordinary star pulls a whole body evenly. The dead stars, tiny and heavy, tear.
+    const to = host || (tears || own.n < 2 ? p : own);
+    let [ax, ay] = starPull(to.x, to.y);
+    if (own.torn > 0 && own.n > 1 && !host){
+      const q = nearStar(own.x, own.y), ux = (q.x-own.x)/(q.r||1), uy = (q.y-own.y)/(q.r||1), rx = p.x-own.x, ry = p.y-own.y, along = rx*ux+ry*uy, T = own.torn*0.42*SELF_G/own.R;
+      ax += T*(3*along*ux - rx); ay += T*(3*along*uy - ry);
+    }
+    // Something much smaller than the planet it is passing gets a strong extra tug.
+    // For loose rocks it reaches a long way, so planets sweep them up. For real
+    // planets it is a close-range thing: a near miss flings or captures them, but
+    // neighbours at a sensible distance are left in peace. Moons feel what their planet does.
+    const who = host || own, planet = who.m >= PIXEL_MASS*10 || known.has(who.id) || worlds.has(who.id);
+    if (!p.dust) for (const w of wells){   // dust answers only to the star
+      if (w.id === p.clumpId || (host && w.id === host.id)) continue;
+      const mine = moons.get(w.id);
+      if (mine && (mine.host === p.clumpId || (host && mine.host === host.id))) continue; // sibling moons leave each other be
+      const wx = w.x-at.x, wy = w.y-at.y, d = Math.max(Math.sqrt(wx*wx+wy*wy), w.R, 8);
+      const kin = who.wreck && who.wreck === w.wreck, tug = !kin && who.m < w.m*0.25 && !(host && !planet), D = d*d+w.near*w.near;
+      let f = kin ? w.KW/(d*d*d) : tug ? w.KL*rush(w, who, d)/(D*Math.sqrt(D))/(planet ? 1+(d/CLOSE)**3 : 1+(d/(w.R*8+350))**2) : w.K/(d*d*d);
+      if (tug && planet) f += w.K*0.3/(d*d*d);
+      if (tug || (kin && !who.well)){ w.px = (w.px||0) + f*wx*p.mass*dt; w.py = (w.py||0) + f*wy*p.mass*dt; }   // the planet feels the same tug back, or catching rubble would push it along
+      ax += f*wx; ay += f*wy;
+    }
+    if (host){
+      const hx = host.x-p.x, hy = host.y-p.y, d = Math.max(Math.sqrt(hx*hx+hy*hy), host.R), f = G*host.m/(d*d*d);
+      ax += hx*f; ay += hy*f;
+    }
+    if (p.liquid && own.n > 1){
+      // seas float: water inside the ball its rock would fill is pushed up, and
+      // the body takes the opposite push. An all-water world has no such ball.
+      const cx = p.x-own.x, cy = p.y-own.y, c = Math.hypot(cx, cy);
+      if (c < own.R*Math.sqrt(1-own.sea/own.m)*0.92 && c > 0.01){
+        const f = SELF_G*1.5*dt*Math.min(1, c/own.R+0.3)/c;
+        p.vx += cx*f; p.vy += cy*f;
+        own.px = (own.px||0) + cx*f*p.mass; own.py = (own.py||0) + cy*f*p.mass;
+      }
+    }
+    if (own.n > 1){ // proportional to distance from the centre, so it sums to exactly zero over the body
+      let f = SELF_G/own.R*(1 - 0.84*(p.goo||0))*(1 - 0.6*own.torn);
+      const cx = own.x-p.x, cy = own.y-p.y, c = Math.sqrt(cx*cx+cy*cy);
+      if (c > own.R*1.5){
+        // further out it fades like real gravity, or a body being pulled apart by
+        // tides would act as a tether and hurl its own pieces away; the share
+        // left unbalanced is handed back so nothing pushes itself along
+        const cut = f*(1 - Math.pow(own.R*1.5/c, 3));
+        f -= cut; own.px = (own.px||0) - cx*cut*p.mass*dt; own.py = (own.py||0) - cy*cut*p.mass*dt;
+      }
+      ax += cx*f; ay += cy*f;
+    }
+    p.vx += ax*dt; p.vy += ay*dt;
+  }
+  for (const p of pixels){ const a = info.get(p.clumpId); if (a.px !== undefined){ p.vx -= a.px/a.m; p.vy -= a.py/a.m; } }
+}
+
+// Swings fast bodies round without touching their speed: each one's velocity is
+// purely rotated, the way a magnet bends a charged particle's path.
+const bends = new Map();   // body id -> turning rate, set once a frame by steer
+function bendPaths(dt){
+  if (!bends.size) return;
+  const sum = new Map();
+  for (const p of pixels){
+    if (!bends.has(p.clumpId)) continue;
+    let t = sum.get(p.clumpId);
+    if (!t) sum.set(p.clumpId, t = { m:0, x:0, y:0 });
+    t.m += p.mass; t.x += p.vx*p.mass; t.y += p.vy*p.mass;
+  }
+  for (const [id, t] of sum){
+    const w = bends.get(id)*dt, c = Math.cos(w)-1, n = Math.sin(w), vx = t.x/t.m, vy = t.y/t.m;
+    t.dx = vx*c - vy*n; t.dy = vx*n + vy*c;
+  }
+  for (const p of pixels){
+    const m = moons.get(p.clumpId), t = sum.get(m ? m.host : p.clumpId);  // moons turn with their planet
+    if (t){ p.vx += t.dx; p.vy += t.dy; }
+  }
+}
+
+// Very fast little things can cross a planet's edge, or a whole small planet,
+// between one step and the next. Trace the path each one took, and if it met a
+// bigger body on the way, put it back at the point of contact and let it hit.
+function sweep(){
+  let info = null; const done = new Set();
+  for (const p of [...pixels]){
+    if (p.dust || p.free || (p.vx*p.vx+p.vy*p.vy)*DT*DT < 20 || done.has(p.clumpId)) continue;
+    info = info || clumpInfo();
+    const own = info.get(p.clumpId); if (!own || own.m > PIXEL_MASS*14) continue;
+    const mine = moons.get(own.id);
+    let first = 1.0001, hit = null, hx = 0, hy = 0;
+    for (const a of info.values()){
+      if (a === own || a.dust || a.m < own.m || (mine && mine.host === a.id)) continue;
+      const dx = (p.vx-a.vx)*DT, dy = (p.vy-a.vy)*DT, ox = p.x-a.x-dx, oy = p.y-a.y-dy, R = a.R*0.94 + p.size*0.45;
+      const A = dx*dx+dy*dy, B = ox*dx+oy*dy, C = ox*ox+oy*oy-R*R;
+      if (C <= 0 || B >= 0 || A < 9) continue;          // already touching, moving away, or slow enough for the ordinary check
+      const D = B*B-A*C; if (D < 0) continue;
+      const t = (-B-Math.sqrt(D))/A;
+      if (t < first){ first = t; hit = a; hx = dx; hy = dy; }
+    }
+    if (!hit || first > 1) continue;
+    done.add(own.id);
+    const back = 1-first;
+    for (const q of pixels) if (q.clumpId === own.id){ q.x -= hx*back; q.y -= hy*back; q.px = q.x; q.py = q.y; q.ox = q.x; q.oy = q.y; }
+    let near = null, gap = 1e9;
+    for (const q of pixels) if (q.clumpId === hit.id){ const d = (q.x-p.x)**2+(q.y-p.y)**2; if (d < gap){ gap = d; near = q; } }
+    if (near){ impact(p, near); info = null; }
+  }
+}
+
+function substep(){
+  bendPaths(DT*0.5);   // split evenly round the step, so no speed leaks away
+  kick(DT*0.5);
+  for (const p of pixels){ p.ox = p.x; p.oy = p.y; p.x += p.vx*DT; p.y += p.vy*DT; p.px = p.x; p.py = p.y; }
+  sweep();
+  findPairs();
+  for (let k=0;k<nearN;k++){
+    const c = near[k], a = c.a, b = c.b;
+    if (a.clumpId !== b.clumpId){
+      if (c.d < c.touch*1.02 && !a.free && !b.free) impact(a, b);
+    }
+    // a pair that overlapped before this step eases apart; a pair that is only
+    // now colliding is stopped dead
+    const was = Math.hypot(a.ox-b.ox, a.oy-b.oy);
+    c.min = Math.min(c.touch*SPACING, was + SEPARATE*DT);
+    c.stick = a.clumpId === b.clumpId && a.goo > 0.03 && b.goo > 0.03 ? 0.10*Math.min(a.goo, b.goo) : 0;
+  }
+  for (let k=0;k<nearN;k++) near[k].met = false;
+  for (let it=0; it<3; it++){
+    for (let k=0;k<nearN;k++){
+      const c = near[k], a = c.a, b = c.b, dx = b.x-a.x, dy = b.y-a.y, dd = dx*dx+dy*dy;
+      // runny magma clings: pixels pulled a little apart tug back, so it draws out into strands
+      const pull = c.stick && dd > c.touch*c.touch;
+      if (!pull && dd >= c.min*c.min) continue;
+      if (!pull && !c.met){ c.met = true; const ex = b.ox-a.ox, ey = b.oy-a.oy; c.came = Math.max(0, -((b.vx-a.vx)*ex + (b.vy-a.vy)*ey)/(Math.hypot(ex, ey) || 1)); }   // how fast they were closing
+      const d = Math.sqrt(dd) || 1e-4;
+      const s = (pull ? (c.touch-d)*c.stick : c.min-d)/(d*(a.mass+b.mass));
+      a.x -= dx*s*b.mass; a.y -= dy*s*b.mass; b.x += dx*s*a.mass; b.y += dy*s*a.mass;
+    }
+    for (let k=0;k<bondList.length;k++){
+      const c = bondList[k], a = c.a, b = c.b;
+      if (a.clumpId !== b.clumpId) continue;
+      const dx = b.x-a.x, dy = b.y-a.y, d = Math.sqrt(dx*dx+dy*dy) || 1e-4;
+      const s = 0.8*(c.rest-d)/(d*(a.mass+b.mass));
+      a.x -= dx*s*b.mass; a.y -= dy*s*b.mass; b.x += dx*s*a.mass; b.y += dy*s*a.mass;
+    }
+  }
+  // Turn the position fixes into velocity. Fixing pairs one after another leaves
+  // a faint twist behind that would slowly spin big bodies up until they flew
+  // apart, so measure it per body and take it back out.
+  const twist = new Map();
+  for (const p of pixels){
+    let t = twist.get(p.clumpId);
+    if (!t) twist.set(p.clumpId, t = { m:0, x:0, y:0, vx:0, vy:0, L:0, I:0 });
+    t.m += p.mass; t.x += p.x*p.mass; t.y += p.y*p.mass; t.vx += p.vx*p.mass; t.vy += p.vy*p.mass;
+  }
+  for (const t of twist.values()){ t.x /= t.m; t.y /= t.m; t.vx /= t.m; t.vy /= t.m; }
+  for (const p of pixels){
+    const t = twist.get(p.clumpId), rx = p.x-t.x, ry = p.y-t.y, mx = p.x-p.px, my = p.y-p.py;
+    t.L += p.mass*(rx*my - ry*mx + (mx*(p.vy-t.vy) - my*(p.vx-t.vx))*DT);   // the twist itself, and what carrying its speed to a new spot adds
+    t.I += p.mass*(rx*rx+ry*ry);
+  }
+  for (const p of pixels){
+    const t = twist.get(p.clumpId), w = t.I > 0 ? t.L/t.I : 0;
+    p.vx += (p.x-p.px + w*(p.y-t.y))/DT; p.vy += (p.y-p.py - w*(p.x-t.x))/DT;
+  }
+  // Shoving fast pixels out of each other can fling them apart quicker than they
+  // met, which makes energy from nothing. So any pair that touched may part at no
+  // more than a share of the speed it met at; the rest has gone into heat.
+  for (let k=0;k<nearN;k++){
+    const c = near[k]; if (!c.met) continue;
+    const a = c.a, b = c.b, dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx, dy) || 1e-4, over = ((b.vx-a.vx)*dx + (b.vy-a.vy)*dy)/d - Math.max(SEPARATE, c.came*0.8);
+    if (over <= 0) continue;
+    const j = over/(d*(a.mass+b.mass));
+    a.vx += dx*j*b.mass; a.vy += dy*j*b.mass; b.vx -= dx*j*a.mass; b.vy -= dy*j*a.mass;
+  }
+  placeTwins(clock()+1/SUB);
+  kick(DT*0.5);
+  bendPaths(DT*0.5);
+}
+
+// Two bodies touch. They always join; how violently depends on the speed they
+// meet at and how evenly matched they are. A pebble melts a crater and sprays
+// sparks. Two planets head-on liquefy, splash out sideways between them and
+// fling off globs that stay strung to the wreck for a moment.
+function impact(a, b){
+  const info = clumpInfo();
+  let big = info.get(a.clumpId), small = info.get(b.clumpId), pb = a, ps = b;
+  if (big.m < small.m){ [big, small] = [small, big]; [pb, ps] = [b, a]; }
+  const speed = Math.hypot(ps.vx-pb.vx, ps.vy-pb.vy);
+  const x = (a.x*b.size + b.x*a.size)/(a.size+b.size), y = (a.y*b.size + b.y*a.size)/(a.size+b.size);
+  const id = big.id;
+  let icy = 0;
+  const hitters = [];
+  for (const p of pixels) if (p.clumpId === small.id){ p.clumpId = id; p.wreck = big.wreck || null; hitters.push(p); if (p.water) icy += p.mass; }
+  icy /= small.m;
+  const lost = air.get(small.id);  // a swallowed planet's clouds join the bigger one's
+  if (lost){ airOf(id).steam += lost.steam; air.delete(small.id); }
+  passMoons(small.id, id);
+  planetEaten(small.id, id);
+  if (speed < 0.7) return;   // a gentle touch just joins
+  clocks.delete(id);
+  if (small.m > big.m*0.3) divers.delete(id);
+  if ((speed < 9 && lightDist(big.x, big.y) < sun.zone.melt*1.3) || (big.bake > DOOMED*0.8 && small.bake > DOOMED*0.8)) return;   // scraps melting beside the star simply mingle
+
+  const M = big.m + small.m, vx = (big.vx*big.m + small.vx*small.m)/M, vy = (big.vy*big.m + small.vy*small.m)/M;
+  // Something much lighter than what it hits stops dead in the crater instead of
+  // ploughing on through: its momentum goes into shoving and spinning the big
+  // body. The nearer the two are in mass, the more it is left to carry on.
+  const stop = Math.min(1, Math.max(0, 1.25 - 3*small.m/big.m));
+  if (stop > 0){
+    let L = 0, I = 1e-6, mx = 0, my = 0;
+    for (const p of hitters) L += p.mass*((p.x-big.x)*(p.vy-vy) - (p.y-big.y)*(p.vx-vx));
+    for (const p of pixels) if (p.clumpId === id) I += p.mass*((p.x-big.x)**2 + (p.y-big.y)**2);
+    const w = L*stop/I;
+    for (const p of hitters){
+      const ux = (vx-p.vx)*stop, uy = (vy-p.vy)*stop;
+      p.vx += ux; p.vy += uy; mx += ux*p.mass; my += uy*p.mass;
+    }
+    const set = new Set(hitters);
+    for (const p of pixels) if (p.clumpId === id){
+      if (!set.has(p)){ p.vx -= mx/big.m; p.vy -= my/big.m; }
+      p.vx -= w*(p.y-big.y); p.vy += w*(p.x-big.x);
+    }
+  }
+  const power = speed*Math.sqrt(small.m/PIXEL_MASS);
+  const escape = Math.sqrt(2*G*M/(1+G*M/650)/bodyRadius(M/PIXEL_MASS));
+  // Everything below scales with two numbers. `heft` is how much is hitting,
+  // about 0.1 for one pixel and 1 from a few hundred. `bang` follows the energy,
+  // mass times speed squared: near 0 for pebbles, 1 for giants at full tilt.
+  const units = small.m/PIXEL_MASS, heft = Math.min(1, Math.pow(units/300, 0.4));
+  const bang = Math.min(1, Math.max(0, (Math.log10(units*speed*speed) - 1.5)/3.5))**2;
+  // smash: 0 for a nudge or a pebble, 1 for two planets meeting flat out
+  const even = 2*small.m/M;
+  const smash = Math.min(1, Math.max(0, speed/escape - 0.45)*heft*(0.12 + 0.5*even));
+  const again = !!big.wreck && big.wreck === small.wreck;   // pieces of the same crash meeting again
+  if (again || (smash > 0.06 && M > PIXEL_MASS*12 && small.m > big.m*0.04)) joinWreck(big, small, id);   // pebbles don't make a wreck of anything
+  const melt = PX*(1.3 + 0.5*Math.pow(power, 0.72))*(1 + 0.5*smash);
+  const peak = (0.62 + 0.38*Math.min(1, Math.sqrt(bang)*1.4))*(1 - icy*Math.max(0, 0.34 - speed*0.02)); // slush hits softer than stone
+  const hit = [];
+  let wet = 0;
+  for (const p of pixels){
+    if (p.clumpId !== id) continue;
+    const d = Math.hypot(p.x-x, p.y-y);
+    if (d > melt*1.5) continue;
+    p.temp = Math.max(p.temp, Math.min(p.water ? 0.4 : 1, d < melt ? peak*(1 - 0.32*d/melt) : 0.5));
+    if (p.water) wet++;
+    if (d < melt || d < p.size*1.5) hit.push(p);
+  }
+  // normal: straight out of the larger body through the point of impact
+  let nx = x-big.x, ny = y-big.y; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+  const tx = -ny, ty = nx;
+
+  if (smash > 0.06){
+    goo.set(id, Math.max(goo.get(id)||0, Math.min(1, 0.25 + smash)));
+    if (smash > 0.15) crumble(hit, x, y, Math.round(100*smash));
+  }
+  let left = M, qx = 0, qy = 0;
+  const fling = (p, wx, wy, cid, free) => { // send a pixel off on its own, keeping count of the momentum it takes
+    qx += (wx-p.vx)*p.mass; qy += (wy-p.vy)*p.mass; left -= p.mass;
+    p.vx = wx; p.vy = wy; p.temp = p.water ? 0.1 : 1; p.free = free; p.goo = 0; p.tail = 3 + Math.round(7*bang);
+    dropBonds(p); p.clumpId = cid;
+  };
+  const sideOf = p => (p.x-x)*tx + (p.y-y)*ty;
+  // A lopsided hit sprays up and out of the crater; an even one squirts out
+  // sideways from between the two bodies, both ways.
+  const aim = sg => {
+    const kt = sg*(0.4 + Math.random()*0.7 + 0.35*even), kn = mix(0.55 + Math.random()*0.8, (Math.random()-0.5)*1.1, even*Math.min(1, smash*2));
+    return [tx*kt + nx*kn, ty*kt + ny*kn];
+  };
+  // Debris never outweighs whatever caused it, so rubble raining back
+  // down can never grind a planet away.
+  let budget = small.m/PIXEL_MASS*Math.min(1, Math.min(0.62, heft*(Math.max(0, speed-1.1)*0.04 + 0.45*smash)) + (1-even)*Math.max(0, speed-9)/20);   // a real bullet knocks out about its own mass
+
+  if (again) budget *= Math.min(1, 0.35*(speed/escape)**2);
+  const most = again ? speed*0.6 : 1e9;   // top speed for anything it knocks loose
+
+  // globs: gobbets of several pixels torn off whole, trailing a molten strand
+  const globs = smash > 0.12 ? Math.round(1 + smash*(5 + Math.random()*4)) : 0;
+  for (let k=0;k<globs && budget>1.5;k++){
+    const sg = k&1 ? 1 : -1;
+    let seed = null, far = -1e9;
+    for (const p of hit){ if (p.clumpId !== id) continue; const f = sideOf(p)*sg + Math.random()*melt*0.7; if (f > far){ far = f; seed = p; } }
+    if (!seed) break;
+    const want = Math.min(budget*0.5, small.m/PIXEL_MASS*(0.015 + Math.random()*0.06)*(0.5+smash) + 1.5), cid = nextClumpId++;
+    const grab = hit.filter(p => p.clumpId === id).sort((p,q) => (p.x-seed.x)**2+(p.y-seed.y)**2 - (q.x-seed.x)**2-(q.y-seed.y)**2);
+    const [ax, ay] = aim(sg), v = Math.min(most, escape*(0.55 + Math.random()*0.75 + 0.25*smash) + speed*0.13*Math.random());
+    let got = 0, anchor = null;
+    for (const p of grab){
+      if (got >= want){ anchor = p; break; }
+      if (got && got + p.units > want*1.5) continue;
+      got += p.units;
+      fling(p, vx + ax*v + (Math.random()-0.5)*0.5, vy + ay*v + (Math.random()-0.5)*0.5, cid, 13);
+    }
+    budget -= got;
+    if (anchor && got > 5 && bang > 0.3){ seed.anchor = anchor; seed.strand = 14 + Math.floor(Math.random()*12); seed.goob = bodyRadius(got); }
+  }
+
+  // spray: single pixels, chipped off chunkier ones
+  if (budget > 0){
+    // surface pixels nearest the edge of the crater go first
+    const order = p => p.touch*0.7 - Math.abs(sideOf(p))/PX;
+    hit.sort((p,q) => order(p)-order(q));
+    let made = 0;
+    const many = Math.min(24 + 60*smash, Math.max(6, (MAX_PIXELS-pixels.length)*0.6));
+    for (const p of hit){
+      if (made >= many || budget <= 0) break;
+      if (p.clumpId !== id) continue;
+      const u = p.units > 2 ? 1.1+Math.random()*0.7 : p.units;
+      if (budget < u*Math.random()) break;
+      budget -= u;
+      const side = sideOf(p), sg = Math.abs(side) > 0.5 ? Math.sign(side) : (Math.random()<0.5?-1:1);
+      const [ax, ay] = aim(sg), v = Math.min(most, escape*(0.55+Math.random()*(0.7+0.5*smash)) + speed*0.15*Math.random());
+      const chip = u < p.units ? chipOff(p, u, tx*sg+nx, ty*sg+ny) : p;
+      if (!chip) break;
+      made++;
+      fling(chip, vx + ax*v, vy + ay*v, nextClumpId++, 9 + Math.floor(Math.random()*8));
+    }
+  }
+  // what stays behind is squeezed out sideways too, so the wreck flattens and sloshes
+  if (smash > 0.06) for (const p of hit){
+    if (p.clumpId !== id) continue;
+    const side = sideOf(p), d2 = ((p.x-x)**2 + (p.y-y)**2)/(melt*melt), push = Math.max(-1, Math.min(1, side/(melt*0.35)))*speed*0.46*smash*Math.exp(-d2*1.5);
+    qx += tx*push*p.mass; qy += ty*push*p.mass; p.vx += tx*push; p.vy += ty*push;
+  }
+  // whatever momentum the splash carries off, the rest of the body gives up
+  if (qx || qy) for (const p of pixels) if (p.clumpId === id){ p.vx -= qx/left; p.vy -= qy/left; }
+  const count = (1 + Math.random()*2 + 190*Math.pow(bang, 1.3))*(again ? 0.35 : 1), splash = hit.length ? wet/hit.length : icy;
+  for (let k=0;k<count;k++){
+    const sg = Math.random()<0.5?-1:1, kt = sg*Math.random()*1.1, kn = mix(0.15+Math.random()*0.95, (Math.random()-0.5)*1.5, even*smash), v = 0.5 + Math.random()*(1+speed*0.5)*(0.45+0.55*Math.sqrt(bang)), off = (Math.random()-0.5)*melt*smash;
+    spark(x+tx*off, y+ty*off, vx+(tx*kt+nx*kn)*v, vy+(ty*kt+ny*kn)*v, (8+Math.random()*16)*(0.7+1.2*Math.sqrt(bang)), 0.6+0.2*Math.min(1, bang*4)+Math.random()*0.2, Math.random() < splash*0.85 ? SPRAY[k&3] : null);
+  }
+  // a brief glow where a hard hit lands
+  if (bang > 0.12 && (blasts.length < 14 || smash > 0.1)) blasts.push({ x, y, vx, vy, R: melt*(0.35+0.45*bang), age: 0, life: 7 + 8*bang, k: Math.min(1, bang*1.8) });
+}
+
+// break the chunky pixels around an impact into finer ones, nearest first, so
+// the wreck has something to flow with
+function crumble(hit, x, y, most){
+  const near = hit.filter(p => p.units > 2.4).sort((p,q) => (p.x-x)**2+(p.y-y)**2 - (q.x-x)**2-(q.y-y)**2);
+  for (const p of near){
+    const parts = Math.min(3, Math.floor(p.units/1.2));
+    if (most <= 0 || pixels.length + parts > MAX_PIXELS*0.8) return;
+    const units = p.units/parts, turn = Math.random()*6.283, d = p.size*0.27, ox = p.x, oy = p.y;
+    dropBonds(p);
+    p.units = units; p.size = PX*Math.sqrt(units); p.mass = PIXEL_MASS*units;
+    for (let k=0;k<parts;k++){
+      const c = Math.cos(turn+k*6.283/parts)*d, n = Math.sin(turn+k*6.283/parts)*d;
+      let q = p;
+      if (k){
+        q = makePixel(ox, oy, p.vx, p.vy, units, { colors:[p.base], reach: p.reach, ice: p.water, clumpId: p.clumpId, wreck: p.wreck });
+        q.liquid = p.liquid; q.thaw = p.thaw; q.temp = p.temp; q.touch = p.touch; q.age = 999; q.goo = p.goo;
+        pixels.push(q); hit.push(q); most--;
+      }
+      q.x = q.px = q.ox = ox+c; q.y = q.py = q.oy = oy+n;
+    }
+  }
+}
+
+// The reverse, in slow motion: once a big body has calmed down, its smallest
+// neighbours fuse back together. Keeps room in the pixel budget for the next crash.
+function fuse(info){
+  if (frame%3) return;
+  const busy = new Set();
+  for (let k=0;k<nearN;k++){
+    const { a, b, d, touch } = near[k], c = info.get(a.clumpId);
+    if (!c || a.clumpId !== b.clumpId || c.n < 125 || busy.has(c.id) || d > touch*1.1 || (goo.get(c.id)||0) > 0.05) continue;
+    if (a.dead || b.dead || a.water !== b.water || a.liquid !== b.liquid || a.units+b.units > Math.max(2.4, c.m/PIXEL_MASS/80)) continue;
+    const m = a.mass+b.mass, w = b.mass/m;
+    a.x += (b.x-a.x)*w; a.y += (b.y-a.y)*w; a.vx += (b.vx-a.vx)*w; a.vy += (b.vy-a.vy)*w; a.temp += (b.temp-a.temp)*w;
+    if (w > 0.5) a.base = b.base;
+    a.units += b.units; a.mass = m; a.size = PX*Math.sqrt(a.units);
+    dropBonds(a); dropBonds(b); b.dead = true; busy.add(c.id);
+  }
+  if (busy.size){ pixels = pixels.filter(p => !p.dead); bondList = [...bonds.values()]; }
+}
+
+// molten strands tie a glob to the wreck it came from: they tug, thin out and snap
+const strandReach = p => 14 + p.goob*3.2;  // how far one stretches before it parts
+function strands(){
+  for (const p of pixels){
+    if (!p.strand) continue;
+    if (!p.anchor.dead && p.strand%3 === 0){ // stay rooted at the nearest edge of the wreck
+      let best = 1e9, id = p.anchor.clumpId;
+      if (id !== p.clumpId) for (const o of pixels) if (o.clumpId === id){ const e = (o.x-p.x)**2+(o.y-p.y)**2; if (e < best){ best = e; p.anchor = o; } }
+    }
+    const q = p.anchor, dx = q.x-p.x, dy = q.y-p.y, d = Math.hypot(dx, dy) || 1;
+    p.strand--;
+    if (q.dead || p.clumpId === q.clumpId || d > strandReach(p) || !p.strand){
+      if (!q.dead && p.clumpId !== q.clumpId) for (let k=2;k<5;k++) spark(p.x+dx*k/6, p.y+dy*k/6, mix(p.vx,q.vx,k/6)+Math.random()-0.5, mix(p.vy,q.vy,k/6)+Math.random()-0.5, 8+Math.random()*8, 0.6);
+      p.strand = 0; p.anchor = null; continue;
+    }
+    const f = 0.05*d/strandReach(p)*Math.min(p.mass, q.mass);
+    p.vx += dx/d*f/p.mass; p.vy += dy/d*f/p.mass; q.vx -= dx/d*f/q.mass; q.vy -= dy/d*f/q.mass;
+  }
+}
+
+// (the flat list skips these too, since the clumpIds no longer match)
+function dropBonds(p){
+  if (p.bonds) for (const [k, c] of bonds) if (c.a === p || c.b === p) bonds.delete(k); p.bonds = 0; }
+
+// break a small pixel off a chunky one, on the side facing (dx, dy)
+function chipOff(p, units, dx, dy){
+  if (pixels.length >= MAX_PIXELS) return null;
+  const l = Math.hypot(dx, dy) || 1, d = p.size*0.55;
+  const q = makePixel(p.x+dx/l*d, p.y+dy/l*d, p.vx, p.vy, units, { colors:[p.base], reach: p.reach, ice: p.water });
+  q.liquid = p.liquid; q.thaw = p.thaw;
+  q.ox = q.x; q.oy = q.y; q.age = 999;
+  p.units -= units; p.size = PX*Math.sqrt(p.units); p.mass = PIXEL_MASS*p.units;
+  pixels.push(q);
+  return q;
+}
+
+// Two clocks run here. Motion goes by full steps of seven small moves, paced so
+// that a lap at Earth's distance takes a set number of real seconds. Heat, weather
+// and melting go by frames, so magma still cools while you watch.
+const YEAR_SECONDS = 20;
+let stepRate = 0;          // full steps of motion per frame, worked out from the Earth yardstick
+let part = 0, steps = 0;   // small moves done in the step under way, and full steps so far
+let owed = 0, beat = 0;    // fractions of a move and of a frame still due
+let fine = 0;              // how far the picture is past the last full step, in steps
+const clock = () => steps + part/SUB;
+let epoch = 0, yearsGone = 0;   // when the calendar last started, and what it said then
+const calendar = (t = clock()) => yearsGone + Math.max(0, t-epoch)*sun.lapse/EARTH.year;   // Earth years since this scene began
+function advance(k){       // k frames' worth, at normal speed
+  owed = Math.min(30, owed + SUB*stepRate*k); beat += k;
+  while (owed >= 1){ owed -= 1; move(); }
+  for (let n=0; beat >= 1; n++){ beat -= 1; if (n < 4) tick(); }   // when time is sped right up, heat and weather lag a little rather than choke the phone
+  fly(k);
+}
+function move(){
+  for (const p of pixels){ p.wx = p.x; p.wy = p.y; }
+  placeTwins(clock());
+  substep(); part++;
+  if (part === 2 || part === 4){ const k = part === 2 ? 'mid1' : 'mid2'; for (const p of pixels){ p[k+'x'] = p.x; p[k+'y'] = p.y; } }  // in-between points, for smooth trails
+  if (part < SUB) return;
+  part = 0; steps++;
+  strands();
+  steer();
+  for (const p of pixels){
+    if (p.free) p.free--;
+    const fast = Math.hypot(p.vx, p.vy) > 11;
+    if (p.touch === 0){
+      if (fast) p.trail.push(p.mid1x, p.mid1y, p.temp, p.mid2x, p.mid2y, p.temp);
+      p.trail.push(p.x, p.y, p.temp);
+      while (p.trail.length > Math.ceil(p.tail*0.6+2)*(fast ? 9 : 3)) p.trail.splice(0, 3);   // a little more than drawTail ever shows
+    }
+    else if (p.trail.length) p.trail.length = 0;
+    const v = Math.hypot(p.vx, p.vy);
+    if (v > MAX_SPEED){ p.vx *= MAX_SPEED/v; p.vy *= MAX_SPEED/v; }
+  }
+}
+function tick(){
+  findPairs();
+  thermal();
+  regroup();
+  weather();
+  for (const [id, g] of goo) if (g < 0.02) goo.delete(id); else goo.set(id, g*0.99);
+  fuse(clumpInfo());
+  feedStar();
+  for (const p of pixels){ p.age++; p.goo = goo.get(p.clumpId) || 0; }
+  survey();
+  frame++;
+}
+
+// Heat leaves through the surface, fast while white hot and slowly once red,
+// and creeps between neighbours. So a lone pixel is stone in seconds, a planet
+// crusts over from the outside in, and a big one keeps a molten heart for ages.
+const COOLING = 0.8;       // how fast rock loses heat, set against how fast it moves
+const DOOMED = 100;        // frames of melting after which there is no getting away
+function turnToDust(p){
+  dropBonds(p);
+  p.dust = 1; p.tail = 0; p.trail.length = 0; p.clumpId = nextClumpId++;
+  p.vx += Math.random()*3-1.5; p.vy += Math.random()*3-1.5;
+  // a big chunk comes apart into several, each on a slightly different orbit
+  const parts = Math.min(5, Math.max(3, Math.round(p.units/1.8)), Math.floor((MAX_PIXELS*0.75-pixels.length)/2));
+  if (parts > 1){
+    p.units /= parts; p.mass /= parts; p.size = PX*Math.sqrt(p.units);
+    for (let k=1;k<parts;k++){
+      const a = Math.random()*6.283, d = p.size*(0.6+Math.random()*1.4);
+      const q = makePixel(p.x+Math.cos(a)*d, p.y+Math.sin(a)*d, p.vx+Math.random()*3-1.5, p.vy+Math.random()*3-1.5, p.units, { colors:[p.base] });
+      q.dust = 1; q.tail = 0; q.temp = p.temp; q.flow = q.touch = 0; q.ox = q.x; q.oy = q.y; pixels.push(q);
+    }
+  }
+  for (let k=0;k<2;k++) spark(p.x, p.y, p.vx+Math.random()*3-1.5, p.vy+Math.random()*3-1.5, 16+Math.random()*16, 0.9);
+}
+// Torn-off matter spreads into a disc: it settles onto round orbits, the inner
+// lanes lapping the outer ones, and leaks slowly inward until the star has it all.
+function blowDust(p, r){
+  p.dust++;
+  p.temp = Math.max(p.temp, 0.66 + 0.34*Math.min(1, sun.r/r));
+  // round the star; or with a pair, round whichever it is beside, or both if well clear
+  const q = nearStar(p.x, p.y), one = sun.twin && q.r < sun.sep*0.5;
+  const cx = one ? q.x : sun.x, cy = one ? q.y : sun.y, sx = one ? q.vx : 0, sy = one ? q.vy : 0, d = Math.hypot(p.x-cx, p.y-cy) || 1;
+  const ux = (p.x-cx)/d, uy = (p.y-cy)/d, wx = p.vx-sx, wy = p.vy-sy, vr = wx*ux + wy*uy, vt = wy*ux - wx*uy;
+  const want = (vt < 0 ? -1 : 1)*(one ? Math.sqrt(sunK()/2/d) : idealCircularSpeedAt(d)), k = 0.015;
+  const dr = -vr*k, dt = (want-vt)*k - vt*0.0003*(0.5 + 1.1*NOISE[(p.seed*7)&4095])*Math.min(1, p.dust/240);   // it is the drag along the orbit that lets it sink
+  p.vx += ux*dr - uy*dt; p.vy += uy*dr + ux*dt;
+}
+
+function thermal(){
+  const info = clumpInfo();
+  for (const a of info.values()){
+    a.r = lightDist(a.x, a.y);
+    if (a.torn > 0 && a.n > 1) goo.set(a.id, Math.max(goo.get(a.id)||0, a.torn*0.6));
+  }
+  for (const p of pixels){ p.touch = 0; p.flow = 0; p.scald = 0; }
+  for (let k=0;k<nearN;k++){
+    const { a, b } = near[k];
+    if (a.clumpId !== b.clumpId || near[k].d > near[k].touch*1.25) continue;
+    a.touch += b.size/a.size; b.touch += a.size/b.size;
+    if (a.water !== b.water){ // water on hot rock: it scalds, the rock is quenched
+      const w = a.water ? a : b, r = a.water ? b : a;
+      if (r.temp > w.scald) w.scald = r.temp;
+      if (r.temp > 0.12) r.temp -= 0.0045*Math.min(2, w.units/r.units + 0.3);
+      continue;
+    }
+    const q = 0.03*(a.temp-b.temp)/(1 + 0.12*Math.max(a.units, b.units))*Math.min(a.mass, b.mass);
+    a.flow -= q; b.flow += q;
+  }
+  for (const p of pixels){
+    const open = Math.max(0.1, Math.min(1, 1.15 - p.touch/5.6)), T = p.temp;
+    p.temp = T + (p.flow/p.mass - open*(0.021*T*T*T + 0.0013)*Math.sqrt(PX/Math.max(p.size, PX*0.7)))*COOLING;
+    // starlight: close in, rock settles at whatever heat the distance allows
+    const r = lightDist(p.x, p.y), d = r-sun.r, lit = warmth(r)*(known.has(p.clumpId) ? 0.5 : 1); let a;   // Mercury bakes, but it doesn't glow
+    if (lit > p.temp) p.temp += (lit-p.temp)*0.04;
+    // Left too long in the melting zone, a body comes apart pixel by pixel into
+    // glowing dust, which loses way and spirals down into the star.
+    if (p.dust) blowDust(p, r);
+    // Once well cooked it carries on even if it drifts out a little.
+    // Big bodies count from their near side, so a giant can't sit there half inside the star.
+    else if (!p.water && !p.minTemp && (a = info.get(p.clumpId)) && Math.min(r, a.r - (a.n > 12 ? a.R*0.6 : 0)) < sun.zone.melt*(p.bake > DOOMED ? 2.2 : known.has(p.clumpId) ? 0.75 : 1)){   // Mercury really does dip to 0.31 AU and live
+      if (p.temp < 0.66) p.temp += 0.006;                      // cooked right through, not just on the sunny side
+      if (++p.bake > 260 + 460*NOISE[p.seed] && (p.touch < 5.2 || Math.hypot(p.x-a.x, p.y-a.y) > a.R*1.15) && Math.random() < 0.03) turnToDust(p);
+    } else if (p.bake && !(p.bake > DOOMED && r < sun.zone.melt*4.5)) p.bake--;
+    if (sun.beams && d < 620*SPACE){
+      const a = Math.atan2(p.y-sun.y, p.x-sun.x) - beamAngle();
+      if (Math.abs(Math.sin(a)) < 0.10) p.temp = Math.max(p.temp, Math.min(0.85, p.temp + 0.10*(1-d/620/SPACE)));
+    }
+    if (p.water) p.temp = Math.min(0.4, p.temp*0.95);
+    p.temp = Math.max(p.minTemp, Math.min(1, Math.max(0, p.temp)));
+  }
+  // freeze touching cold pixels together; melt or snap the rest
+  for (const p of pixels) p.bonds = 0;
+  for (const [k, c] of bonds){
+    const d = Math.hypot(c.a.x-c.b.x, c.a.y-c.b.y);
+    if (c.a.dead || c.b.dead || c.a.temp > MELT || c.b.temp > MELT || c.a.liquid || c.b.liquid || c.a.clumpId !== c.b.clumpId || d > c.rest*1.28) bonds.delete(k);
+    else { c.a.bonds++; c.b.bonds++; }
+  }
+  for (let k=0;k<nearN;k++){
+    const { a, b, touch, d } = near[k];
+    if (a.clumpId !== b.clumpId || a.liquid || b.liquid || a.temp > FREEZE || b.temp > FREEZE || d > touch*1.12) continue;
+    const key = bondKey(a, b);
+    if (!bonds.has(key)){ bonds.set(key, { a, b, rest: Math.max(d, touch*0.93) }); a.bonds++; b.bonds++; }
+  }
+  bondList = [...bonds.values()];
+}
+
+// Bodies are whatever is actually touching. Anything that has come apart since
+// last frame becomes its own body; the biggest piece keeps the old identity.
+const parent = new Int32Array(MAX_PIXELS + 64);
+function root(i){ while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; }
+function regroup(){
+  const n = pixels.length;
+  for (let i=0;i<n;i++){ parent[i] = i; pixels[i].i = i; }
+  const first = new Map();
+  for (let i=0;i<n;i++) if (!first.has(pixels[i].clumpId)) first.set(pixels[i].clumpId, i);
+  const info = clumpInfo();
+  for (let i=0;i<n;i++){ // still assembling, or rain still falling: counts as attached while it is close by
+    const p = pixels[i]; if (p.age >= 70 || p.free) continue;
+    const a = info.get(p.clumpId);
+    if (Math.hypot(p.x-a.x, p.y-a.y) < a.R*1.7 + PX*3) parent[root(i)] = root(first.get(p.clumpId));
+  }
+  for (let k=0;k<nearN;k++){ const { a, b } = near[k]; if (a.clumpId === b.clumpId) parent[root(a.i)] = root(b.i); }
+  for (const c of bonds.values()) parent[root(c.a.i)] = root(c.b.i);
+  const mass = new Map(), best = new Map();
+  for (let i=0;i<n;i++){ const r = root(i); mass.set(r, (mass.get(r)||0) + pixels[i].mass); }
+  for (const [r, m] of mass){ const id = pixels[r].clumpId, b = best.get(id); if (b === undefined || m > mass.get(b)) best.set(id, r); }
+  const fresh = new Map(), ids = pixels.map(p => p.clumpId);
+  for (let i=0;i<n;i++){
+    const r = root(i);
+    if (best.get(ids[i]) === r) continue;
+    if (!fresh.has(r)) fresh.set(r, nextClumpId++);
+    pixels[i].clumpId = fresh.get(r);
+  }
+}
+
+// Whole-body corrections, always applied equally to all of a body's pixels.
+const wakes = new Map();  // body id -> recent positions and velocities, for streaks behind fast planets
+const turned = new Map(), turning = new Map(); // how far round each body has spun, and by how much a step, for drawing its surface
+function steer(){
+  if (turned.size > 3000){ turned.clear(); turning.clear(); }
+  const info = clumpInfo();
+  for (const p of pixels){ // spin and spread of each body about its own centre
+    const a = info.get(p.clumpId), rx = p.x-a.x, ry = p.y-a.y;
+    a.L += p.mass*(rx*(p.vy-a.vy) - ry*(p.vx-a.vx)); a.I += p.mass*(rx*rx+ry*ry); a.old = p.age;
+  }
+  for (const [id, m] of moons){ const h = info.get(m.host); if (!info.has(id) || !h || Math.hypot(info.get(id).x-h.x, info.get(id).y-h.y) > m.a*3.5+80) moons.delete(id); }
+  for (const id of goo.keys()) if (!info.has(id)) goo.delete(id);
+  bends.clear();
+  for (const id of wakes.keys()) if (!info.has(id)) wakes.delete(id);
+  for (const a of info.values()){
+    // planets at a real sprint leave a fading streak
+    const quick = a.n > 1 && a.bake < 20 && Math.hypot(a.vx, a.vy) > 13, old = wakes.get(a.id);
+    if (quick){ const t = old || []; if (!old) wakes.set(a.id, t); t.push(a.x, a.y, a.vx, a.vy); if (t.length > 32) t.splice(0, 4); }
+    else if (old){ old.splice(0, 4); if (!old.length) wakes.delete(a.id); }
+    const dx = a.x-sun.x, dy = a.y-sun.y, r = Math.hypot(dx, dy) || 1, ux = dx/r, uy = dy/r;
+    const vr = a.vx*ux + a.vy*uy, vt = -a.vx*uy + a.vy*ux, v = Math.hypot(vr, vt) || 1e-4;
+    a.dx = a.dy = 0;
+    // a glancing crash can leave a body spinning fast enough to shed its own rim; ease it back
+    const w = a.I > 0 ? a.L/a.I : 0;
+    turned.set(a.id, ((turned.get(a.id) || 0) + w*DT*SUB) % 6.2831853); turning.set(a.id, w*DT*SUB);
+    a.brake = w*w*a.R > SELF_G*0.45 ? 0.6 : 1;
+    const set = clocks.get(a.id), slow = Math.abs(set) < 0.002;   // the slowest turners are held there by the star's tides, until something hits them
+    a.wind = set === undefined ? 0 : (set-w)*(slow ? 1 : 0.3);
+    if (!slow && a.n > 1 && a.old > 420) clocks.delete(a.id);   // a lone pixel can't be seen turning, so it keeps its book value
+    const log = planets.get(a.id);
+    if (log) log.spin = log.spin === undefined ? w : log.spin + (w-log.spin)*0.05;
+    if (moons.has(a.id) || a.dust || (r < sun.edge*(sun.hole ? 3.2 : 1.4) && !(a.bake > 20 && r > sun.r*0.6))) continue;
+    const ideal = idealCircularSpeedAt(r);
+    // A body that is being cooked wades through the star's outer gas, which holds
+    // it on a round, slowly shrinking orbit until there is nothing left of it.
+    if (a.bake > 20 && !sun.hole && !sun.twin && r - (a.n > 12 ? a.R*0.6 : 0) < sun.zone.melt*(a.bake > DOOMED*0.8 ? 4.5 : 1.5)){
+      const want = (vt < 0 ? -1 : 1)*ideal, k = 0.12*Math.min(1, a.bake/80), rest = sun.r + a.R*0.7;
+      const sink = r < rest && a.n > 12 ? Math.min(0.12*ideal, (rest-r)*0.05) : -ideal*(r < sun.zone.melt*1.1 ? 0.012 : 0.09)*(0.4+0.6*a.torn);   // a giant too wide for its orbit lies against the surface
+      a.dx = (ux*(sink-vr) - uy*(want-vt))*k; a.dy = (uy*(sink-vr) + ux*(want-vt))*k;
+      continue;
+    }
+    // A crash, above all a head-on one, can cancel a body's orbit. If a real
+    // planet's path now dips into the star, bring it back up to orbiting speed.
+    // Not for anything already living close in: that is left to cook.
+    const low = sun.edge*(sun.hole ? 3.4 : 1.15) + a.R*0.6, outside = r > sun.zone.warm*1.25*sun.far + a.R*0.6;
+    const dips = outside && a.m > PIXEL_MASS*6 && r > low && v*v/2 + sunPotential(r) - sunPotential(low) > (r*vt)**2/(2*low*low);
+    if (divers.has(a.id)) continue;
+    if ((dips || (outside && Math.abs(vt) < ideal*0.45)) && v < ideal*1.5){
+      const want = (vt < 0 ? -1 : 1)*ideal, k = dips ? 0.06 : 0.045;
+      a.dx = -uy*(want-vt)*k; a.dy = ux*(want-vt)*k;
+      if (dips && vr < 0){ a.dx -= ux*vr*k; a.dy -= uy*vr*k; }
+      continue;
+    }
+    // The leash. Nothing in space slows down for no reason, so this never takes
+    // speed away. If a body is moving too fast for gravity to hold it within its
+    // reach, its path is bent round (see bendPaths) and it keeps every bit of
+    // its pace. Anything on a normal orbit, circular or stretched, is untouched.
+    if (!sun.twin && r < sun.zone.warm*1.4 && Math.abs(v-ideal) < ideal*0.45 && Math.abs(vt) > ideal*0.55 && Math.max(Math.abs(vr), Math.abs(v-ideal)) > ideal*(known.has(a.id) ? 0.25 : 0.18)){
+      // very near the star, tides quickly round a lopsided orbit off (a slight ellipse is left alone)
+      const want = (vt < 0 ? -1 : 1)*ideal, k = 0.09;
+      a.dx = (-ux*vr - uy*(want-vt))*k; a.dy = (-uy*vr + ux*(want-vt))*k;
+      continue;
+    }
+    const L = r*vt, far = a.reach*1.07;
+    const loose = r < far ? v*v/2 + sunPotential(r) - sunPotential(far) - L*L/(2*far*far) > 0 : v > ideal || vr > 0;
+    if (loose){
+      const out = Math.atan2(vr, Math.abs(vt));                                   // heading: 0 is along the orbit, + is outward
+      const aim = Math.max(-0.45, Math.min(0.45, (a.reach-r)/a.reach*1.5));       // ease onto a circle at its reach
+      const rate = Math.cos(out)*(v/r - ideal*ideal/r/v) + 1.3*v/r*(out-aim);     // what gravity lacks, plus the correction
+      if (rate > 0) bends.set(a.id, Math.min(rate, 0.6)*(vt < 0 ? -1 : 1));
+    }
+  }
+  for (const [id, m] of moons){
+    // whatever steers the planet steers its moon, plus a light hand to keep the orbit round
+    const a = info.get(id), h = info.get(m.host), rx = a.x-h.x, ry = a.y-h.y, d = Math.hypot(rx, ry) || 1, ux = rx/d, uy = ry/d;
+    const wx = a.vx-h.vx, wy = a.vy-h.vy, vt = wy*ux - wx*uy, way = vt < 0 ? -1 : 1;
+    if (!m.name) m.a = Math.max(m.a, moonOrbit(h, a.R, 0));   // real moons stay where they really are
+    const fit = Math.sqrt(G*h.m/Math.max(d, h.R)), goR = Math.max(-0.5, Math.min(0.5, (m.a-d)*0.02)), vr = wx*ux + wy*uy, k = 0.012;
+    a.dx = h.dx + (ux*(goR-vr) - uy*(way*fit-vt))*k; a.dy = h.dy + (uy*(goR-vr) + ux*(way*fit-vt))*k;
+  }
+  for (const p of pixels){
+    const a = info.get(p.clumpId);
+    if (a.n > 1 && a.I > 0){
+      // sloshing and wobble settle toward plain rotation; orbit and spin are untouched
+      const w = a.L/a.I*a.brake, k = (0.012 + 0.05*a.heat)*(1 - 0.93*(p.goo||0));
+      p.vx += (a.vx - w*(p.y-a.y) - p.vx)*k; p.vy += (a.vy + w*(p.x-a.x) - p.vy)*k;
+      if (a.wind){ p.vx -= a.wind*(p.y-a.y); p.vy += a.wind*(p.x-a.x); }
+    }
+    p.vx += a.dx; p.vy += a.dy;
+  }
+}
+
+// ------------------------------------------------------- air, ice and water --
+// A body heavy enough to hold air keeps an entry here: how thick the air is,
+// how much water is up in the clouds (steam) and how much is down in the seas.
+const AIR_ON = 12, AIR_OFF = 9;   // body size, in pixels' worth of rock
+const air = new Map();
+function airOf(id){ let s = air.get(id); if (!s) air.set(id, s = { on:false, thick:0, steam:0, sea:0, cloud:0 }); return s; }
+const SPRAY = ['#dff4ff','#a9dcf8','#6fbcf0','#ffffff'];
+
+function puff(x, y, bx, by, ex, ey, life){ // steam: pale flecks that ride along with (bx, by) and stream off at (ex, ey)
+  const vx = bx+ex*1.8, vy = by+ey*1.8;
+  if (sparks.length < 380) sparks.push({ x, y, vx, vy, life, age: 0, heat: 1, s: PX*(0.6+Math.random()*0.5), c: SPRAY[Math.random()*4|0], gas: true });
+}
+
+function weather(){
+  const info = clumpInfo();
+  for (const a of info.values()){
+    const units = a.m/PIXEL_MASS;
+    if (units >= AIR_ON) airOf(a.id).on = true;
+    else if (units < AIR_OFF && air.has(a.id)) air.get(a.id).on = false;
+  }
+  for (const [id, s] of air){
+    const a = info.get(id);
+    if (!a){ air.delete(id); continue; }
+    s.sea = 0; s.ice = 0; s.a = a; s.r = lightDist(a.x, a.y);
+    s.thick += ((s.on ? Math.min(1, 0.45 + a.m/PIXEL_MASS/260) : 0) - s.thick)*0.02;
+    if (!s.on){
+      // too small to hold its air any more: clouds escape to space
+      for (let k=0;k<Math.min(10, s.steam*2);k++){ const t = Math.random()*6.283; puff(a.x+Math.cos(t)*a.R, a.y+Math.sin(t)*a.R, a.vx, a.vy, Math.cos(t)*2, Math.sin(t)*2, 40); }
+      s.steam = 0;
+      if (s.thick < 0.02) air.delete(id);
+    }
+  }
+  let gone = false;
+  for (const p of pixels){
+    if (!p.water) continue;
+    const a = info.get(p.clumpId), s = air.get(p.clumpId), held = s && s.on;
+    const dx = p.x-sun.x, dy = p.y-sun.y, r = lightDist(p.x, p.y) || 1, { evap, frost } = sun.zone;
+    const at = held ? s.r : r;                    // a planet's water goes by where the planet is
+    if (at < evap){
+      // too close in: ice and water alike boil slowly away for good
+      const k = 1 - 0.0022*(1 + 2.5*(1-at/evap));
+      p.units *= k; p.mass *= k; p.size *= Math.sqrt(k);
+      if (Math.random() < 0.10/Math.sqrt(a.n)){ const v = 1.5+Math.random()*2.5; puff(p.x, p.y, p.vx, p.vy, dx/r*v+Math.random()-0.5, dy/r*v+Math.random()-0.5, 24+Math.random()*20); }
+      if (p.units < 0.12){ p.dead = gone = true; continue; }
+    }
+    if (held){
+      // Under air. In the temperate zone ice melts and stays melted. Past the
+      // frost line it stays solid, unless hot ground under it (a fresh crash, or
+      // a planet still molten) keeps it liquid for a while.
+      const melts = at < frost ? 0.004 + 0.03*p.scald : p.scald > 0.28 || a.heat > 0.36 ? 0.015 : -0.008;
+      p.thaw = Math.max(0, Math.min(1, p.thaw + melts*(0.6+0.8*NOISE[p.seed])));
+      if (p.thaw >= 1 && !p.liquid){ p.liquid = true; dropBonds(p); }
+      if (p.thaw <= 0) p.liquid = false;
+      if (p.scald > 0.46) p.boil++; else if (p.boil) p.boil--;
+      if (p.boil > 14 + (p.seed&31)){
+        s.steam += p.units; p.dead = gone = true;
+        const ux = (p.x-a.x)/(a.R||1), uy = (p.y-a.y)/(a.R||1);
+        for (let k=0;k<4;k++) puff(p.x, p.y, a.vx, a.vy, ux*(1+Math.random()*1.6)+Math.random()-0.5, uy*(1+Math.random()*1.6)+Math.random()-0.5, 22+Math.random()*22);
+      } else { s.sea += p.units; s.ice += p.units*(1-p.thaw); }
+    } else {
+      // bare space: open water freezes within a second, and scalded ice turns to gas
+      if (p.thaw > 0){ p.thaw = Math.max(0, p.thaw-0.025); if (p.thaw === 0) p.liquid = false; }
+      const heat = Math.max(p.scald, p.temp) - 0.3;
+      if (heat > 0){
+        const k = 1 - Math.min(0.05, heat*0.05);
+        p.units *= k; p.mass *= k; p.size *= Math.sqrt(k);
+        if (Math.random() < 0.10) puff(p.x, p.y, p.vx, p.vy, dx/r*2.5+Math.random()-0.5, dy/r*2.5+Math.random()-0.5, 26);
+        if (p.units < 0.12) p.dead = gone = true;
+      }
+      // comet tail: starlight blows a trail straight away from the star
+      const near = 1 - r/(frost*1.1);
+      if (near > 0 && Math.random() < near*Math.min(0.08*Math.sqrt(a.n), 3/a.n)){
+        const v = 2.5 + Math.random()*4.5, w = (Math.random()-0.5)*1.4;
+        puff(p.x, p.y, p.vx*0.9, p.vy*0.9, (dx-dy*w*0.25)/r*v, (dy+dx*w*0.25)/r*v, 16+near*34);
+      }
+    }
+  }
+  for (const [id, s] of air){
+    const a = s.a; if (!a) continue;
+    // once the ground cools, the clouds rain back out (or snow, past the frost
+    // line); too near the star they thin away into space instead
+    const cold = s.r > sun.zone.frost;
+    if (s.r < sun.zone.evap && s.steam > 0){
+      s.steam = Math.max(0, s.steam*0.995 - 0.002);
+      if (Math.random() < 0.2){ const t = Math.random()*6.283; puff(a.x+Math.cos(t)*a.R*1.1, a.y+Math.sin(t)*a.R*1.1, a.vx, a.vy, Math.cos(t)*1.5+(a.x-sun.x)/s.r*2, Math.sin(t)*1.5+(a.y-sun.y)/s.r*2, 34); }
+    } else if (s.on && s.steam > 0.05 && a.heat < 0.4 && frame%5 === 0 && pixels.length < MAX_PIXELS){
+      const u = Math.min(s.steam, 0.8+Math.random()*0.7), t = Math.random()*6.283, c = Math.cos(t), n = Math.sin(t);
+      s.steam -= u;
+      const q = makePixel(a.x+c*(a.R*1.16+PX), a.y+n*(a.R*1.16+PX), a.vx, a.vy, u, { ice:true, colors:ICE, clumpId:id, reach:a.reach });
+      q.liquid = !cold; q.thaw = cold ? 0 : 1; q.ox = q.x; q.oy = q.y;
+      pixels.push(q);
+    }
+    const root = Math.sqrt(a.m/PIXEL_MASS);
+    s.wet = Math.min(0.74, s.sea/(5*root));                 // share of the globe under water
+    s.frozen = s.sea > 0 ? s.ice/s.sea : 0;
+    const cover = Math.min(0.8, s.steam/(1.6*root) + s.wet*0.4*(1-(s.frozen||0)*0.7) + (worlds.get(id) === 'earth' && a.heat < 0.3 ? 0.22 : 0));
+    s.cloud += (cover - s.cloud)*0.02;
+  }
+  if (gone){
+    for (const [k, c] of bonds) if (c.a.dead || c.b.dead) bonds.delete(k);
+    bondList = bondList.filter(c => !c.a.dead && !c.b.dead);
+    pixels = pixels.filter(p => !p.dead);
+  }
+}
+
+// ------------------------------------------------------------ planet status --
+// A body is logged as a planet once it is big enough, nine tenths of it has cooled
+// to solid rock (or sea), and it has held the same repeating orbit for a few seconds. Names follow the
+// real convention: the star gets a catalogue number and its planets are
+// lettered in the order they are found, starting at b (the star itself is a).
+const PLANET_SIZE = 12;            // in pixels' worth of rock: also about where a body starts to hold air
+const COOL = 0.17;                 // at or below this rock has stopped glowing
+const laps = new Map();            // body id -> how its orbit is going
+const planets = new Map();         // body id -> its entry on the board
+const known = new Map();           // body id -> real name, for our own solar system
+const worlds = new Map();          // body id -> 'earth' or 'jupiter': bodies dropped as a planet: they count as one, and hold air, even at Earth's size
+const divers = new Set();          // bodies launched slowly on purpose: nothing steps in to save their orbit
+const clocks = new Map();          // body id -> the spin it is still settling into, for the same
+let starNumber = 22, found = 0;
+function newSystem(){ laps.clear(); planets.clear(); known.clear(); clocks.clear(); worlds.clear(); divers.clear(); found = 0; starNumber = 10 + Math.floor(Math.random()*1890); follow = null; }
+function letter(n){ return n < 25 ? String.fromCharCode(98+n) : letter(Math.floor(n/25)-1) + String.fromCharCode(98+n%25); }
+
+// The orbit a body is on right now: nearest, furthest, and about how long a lap takes
+function orbitOf(a){
+  const dx = a.x-sun.x, dy = a.y-sun.y, r = Math.hypot(dx, dy), L = Math.abs(dx*a.vy-dy*a.vx), E = (a.vx*a.vx+a.vy*a.vy)/2 + sunPotential(r);
+  const can = q => E - sunPotential(q) - L*L/(2*q*q) >= 0;   // is there speed enough to be this far out?
+  const edge = (yes, no) => { for (let k=0;k<22;k++){ const m = (yes+no)/2; if (can(m)) yes = m; else no = m; } return yes; };
+  let out = r*1.02; while (can(out) && out < LOST) out *= 1.5;
+  const lo = edge(r, 1), hi = out < LOST || !can(LOST) ? edge(r, out) : out, mid = (lo+hi)/2;
+  return { lo, hi, time: 2*Math.PI*mid/(idealCircularSpeedAt(mid)*DT*SUB) };
+}
+function survey(){
+  const info = clumpInfo();
+  for (const a of info.values()){ // sunlight alone keeps close-in worlds a little warm; that doesn't count as lava
+    a.cool = Math.max(COOL, Math.min(0.28, warmth(lightDist(a.x, a.y))*(known.has(a.id) ? 0.5 : 1)) + 0.03);
+  }
+  for (const p of pixels){ const a = info.get(p.clumpId); if (p.water || p.temp <= a.cool) a.solid = (a.solid||0) + p.mass; if (!(p.born > a.born)) a.born = p.born; }
+  for (const id of laps.keys()) if (!info.has(id)) laps.delete(id);
+  for (const a of info.values()){
+    const units = a.m/PIXEL_MASS, name = known.get(a.id), log = planets.get(a.id);
+    if (moons.has(a.id) || a.dust || (units < PLANET_SIZE && !name && !log && !worlds.has(a.id))) continue;
+    const dx = a.x-sun.x, dy = a.y-sun.y, r = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+    let o = laps.get(a.id);
+    if (!o){ laps.set(a.id, { ang, turned: 0, lo: r, hi: r, past: [], since: clock(), held: 0 }); continue; }
+    let d = ang-o.ang; if (d > Math.PI) d -= Math.PI*2; else if (d < -Math.PI) d += Math.PI*2;
+    o.ang = ang; o.turned += d; o.lo = Math.min(o.lo, r); o.hi = Math.max(o.hi, r);
+    if (Math.abs(o.turned) >= Math.PI*2){
+      o.past.push({ lo: o.lo, hi: o.hi, time: clock()-o.since }); if (o.past.length > 2) o.past.shift();
+      o.turned = 0; o.lo = o.hi = r; o.since = clock();
+    }
+    if (frame%15 === 0){ // has it been on the same repeating orbit for the last few seconds?
+      const now = orbitOf(a), was = o.path;
+      const same = was && Math.abs(now.lo-was.lo) < was.lo*0.12 && Math.abs(now.hi-was.hi) < was.hi*0.12 && now.hi < now.lo*3.5 && now.lo > sun.edge*1.2;
+      if (same) o.held += 15; else { o.held = 0; o.path = now; }
+      o.time = now.hi < LOST ? now.time : 0;
+    }
+    if (log){ log.a = a; continue; }
+    const [u, v] = o.past;
+    const steady = v && Math.abs(u.lo-v.lo) < v.lo*0.15 && Math.abs(u.hi-v.hi) < v.hi*0.15 && v.hi < v.lo*3.5 && v.lo > sun.edge*1.2;
+    if ((steady || o.held >= 240) && (a.solid||0) >= a.m*0.9){
+      const title = name || 'Kepler-' + starNumber + letter(found++);
+      planets.set(a.id, { id: a.id, name: title, a, born: frame, shown: 170 });
+      document.getElementById('say').textContent = title + ' is now a planet';
+    }
+  }
+  for (const [id, p] of planets){
+    const a = info.get(id);
+    if (!p.lost && (!a || (a.m < PIXEL_MASS*(worlds.has(id) ? 0.5 : PLANET_SIZE*0.5) && !known.has(id)))){ p.lost = frame; if (follow && follow.id === id) follow = null; }
+    if (p.lost && frame-p.lost > 240) planets.delete(id);
+  }
+}
+// one planet swallows another: the smaller entry is struck off
+function planetEaten(from, to){
+  if (follow && follow.id === from) follow = planets.has(to) ? { ...follow, id: to } : null;
+  laps.delete(from); known.delete(from); clocks.delete(from); if (worlds.has(from)){ if (!worlds.has(to)) worlds.set(to, worlds.get(from)); worlds.delete(from); }
+  const p = planets.get(from); if (p && !p.lost){ p.lost = frame; p.eaten = true; }
+}
+
+// matter reaching the star
+function feedStar(){
+  let gone = false, info = null;
+  sun.flare *= 0.94;
+  for (const p of pixels){
+    const q = nearStar(p.x, p.y), dx = p.x-q.x, dy = p.y-q.y, r = q.r || 1e-4;
+    if (!Number.isFinite(p.x+p.y+p.vx+p.vy) || Math.hypot(p.x-sun.x, p.y-sun.y) > LOST){ p.dead = gone = true; continue; }
+    if (r > sun.bite*sun.r/(sun.r0||1)) { p.fall = 0; continue; }
+    if (sun.hole){
+      p.dead = gone = true;
+      sun.fed += p.units; sun.flare = Math.min(1, sun.flare + 0.08*p.units);
+      sun.r = sun.r0*Math.min(1.6, Math.sqrt(1 + sun.fed/2200));   // it grows on what it eats
+      continue;
+    }
+    if (!p.fall){
+      p.fall = 1; sun.flare = Math.min(1, sun.flare + 0.05*p.units);
+      const nx = dx/r, ny = dy/r;
+      for (let k=0;k<Math.min(9, 1+p.units*1.5);k++){
+        const s = Math.random()-0.5, v = 3+Math.random()*7;
+        spark(p.x, p.y, q.vx+(nx-ny*s*1.6)*v, q.vy+(ny+nx*s*1.6)*v, 12+Math.random()*16, 1);
+      }
+    }
+    p.temp = 1;
+    if (!p.dust && !info) info = clumpInfo();
+    const slow = !p.dust && info.get(p.clumpId).n > 12, k = slow ? 0.996 : 0.9;   // the edge of a big body wears away; anything small goes in one gulp
+    p.vx += (q.vx-p.vx)*0.03; p.vy += (q.vy-p.vy)*0.03;   // ploughing through gas
+    p.units *= k; p.size *= Math.sqrt(k); p.mass *= k;
+    if (p.size < PX*0.45) p.dead = gone = true;
+  }
+  if (gone){
+    for (const [k, c] of bonds) if (c.a.dead || c.b.dead) bonds.delete(k);
+    bondList = [...bonds.values()];
+    pixels = pixels.filter(p => !p.dead);
+  }
+  if (pixels.length !== shown) updateCount();
+}
+
+// purely visual: hot flecks and shock rings, carried by the same gravity
+const sparks = [], blasts = [];
+function spark(x, y, vx, vy, life, heat, c){ // c: a fixed colour instead of a hot one
+  if (sparks.length < 640) sparks.push({ x, y, vx, vy, life: life*1.3, age: 0, heat, c, s: Math.random()<0.3 ? PX : PX*0.6 });
+}
+function drift(q, t){
+  const g = starPull(q.x, q.y);
+  q.vx += g[0]*t; q.vy += g[1]*t; q.x += q.vx*t; q.y += q.vy*t;
+}
+function fly(k){
+  const t = DT*SUB*stepRate*k, air = Math.pow(0.985, k);
+  for (const q of sparks){ q.age += k; if (q.gas){ q.x += q.vx*t; q.y += q.vy*t; q.vx *= air; q.vy *= air; } else drift(q, t); }
+  for (const q of blasts){ q.age += k; drift(q, t); }
+  for (const list of [sparks, blasts]) for (let k=list.length-1;k>=0;k--) if (list[k].age >= list[k].life) list.splice(k, 1);
+}
+
+let tapPreview = null; // world position of a pending single-finger touch, for the preview
+
+// Switches for what the next tap drops. They combine: a planet + ice is a frozen
+// world, a fast launch + flip is a head-on bullet. Both are true to size.
+const KINDS = { earth: { scale: 1, day: 1, belts: false }, jupiter: { scale: scaleFor(11.2), day: 0.41, belts: true } };
+let planetKind = null;    // 'earth', 'jupiter' or null for a loose rock
+const LAUNCH = [1, 2, 5, 10, 0.1, 0.5];
+let launch = 1;           // how fast the next one sets off, against the speed of a round orbit there
+let iceMode = false;
+let spin = -1;            // -1 = anticlockwise, the way our planets go; 1 = clockwise
+let moonShown = null;     // the new moon's ring, shown for a couple of seconds
+let flipShown = 0;        // frames left of the direction arrows after a flip
+const ICE_SCALE = 3.8;    // an ice asteroid is about eight pixels
+const tapScale = () => planetKind ? KINDS[planetKind].scale : iceMode ? ICE_SCALE : 1;
+
+function toLocal(e){
+  const rect = canvas.getBoundingClientRect();
+  const touch = e.touches ? e.touches[0] : e;
+  return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+}
+
+// Every world gets its own slightly stretched orbit, as real ones do: it sets off
+// a touch inward or outward instead of dead level. The tapped spot is its average
+// distance, so a year there is just as long as on a round orbit.
+const rollLean = () => (Math.random() < 0.5 ? -1 : 1)*(0.02 + 0.13*Math.random());
+let lean = rollLean();    // for the next one: how stretched, and whether it heads out (+) or in (-) first
+function leanAt(r){
+  if (launch !== 1) return 0;
+  const z = sun.zone, wide = bodyRadius(unitsFor(tapScale()))*0.6;
+  // never so far in that it crosses into somewhere it wasn't put: the melting zone, the place ice boils off, or too near a pair or a hole
+  const near = sun.twin ? sun.sep*2.6 : sun.hole ? sun.edge*4.5 : iceMode && r > z.evap ? z.evap*1.002 : r > z.melt+wide ? z.melt*1.02+wide : sun.edge*1.3+wide;
+  const most = Math.max(0, Math.min(1-near/r, MAP_EDGE/r-1));
+  return Math.sign(lean)*Math.min(Math.abs(lean)*(planetKind === 'jupiter' ? 0.5 : 1), most);   // giants keep nearer to round, like ours
+}
+// drop a body into orbit through the tapped point
+// An Earth dropped within a finger's width of 1 AU goes exactly there, so its year is a year.
+function aimed(world){
+  const dx = world.x-sun.x, dy = world.y-sun.y, r = Math.hypot(dx, dy) || 1;
+  if (r > MAP_EDGE) return { x: sun.x+dx/r*MAP_EDGE, y: sun.y+dy/r*MAP_EDGE };
+  const home = iceMode ? AU*1.003 : AU;   // a hair outside the line where ice boils away
+  return planetKind === 'earth' && Math.abs(r-AU) < Math.min(9/effZoom(), AU*0.12) ? { x: sun.x+dx/r*home, y: sun.y+dy/r*home } : world;
+}
+function launchSpeed(r){ return Math.min(MAX_SPEED*0.94, idealCircularSpeedAt(r)*launch)*spin; }
+function spawnOrbitalPixel(world){
+  world = aimed(world);
+  const rx = world.x - sun.x, ry = world.y - sun.y, r = Math.max(1, Math.hypot(rx, ry)), v = launchSpeed(r);
+  // the fast ones race round near where you dropped them, a little wider
+  const reach = launch > 1 ? Math.max(r*1.25, sun.view*0.9) : 0;
+  const kind = KINDS[planetKind], look = kind && !iceMode ? { colors: WORLDS[planetKind], belts: kind.belts } : {};
+  const e = leanAt(r), on = v*Math.sqrt(1-e*e), out = Math.abs(v)*e; lean = rollLean();
+  const p = spawnBody(world.x, world.y, rx/r*out - ry/r*on, ry/r*out + rx/r*on, tapScale(), { ice: iceMode, reach, ...look });
+  if (p && launch < 1) divers.add(p.clumpId);
+  if (p && kind){ worlds.set(p.clumpId, planetKind); clocks.set(p.clumpId, EARTH.spin/kind.day*spin); }
+  updateCount();
+}
+
+// --- input: one finger always pans the camera; two fingers (or the wheel)
+// always zoom; a quick tap with little movement drops a new pixel into
+// orbit right where you tapped ---
+const pointers = new Map(); // pointerId -> local {x,y}
+let panLast = null;
+let pinchStartDist = null, pinchStartZoom = 1, pinchAnchorWorld = null;
+let tapCandidate = null; // {loc, world, t} — cleared the moment it stops looking like a tap
+
+const TAP_MAX_DIST = 10, TAP_MAX_TIME = 350;
+
+canvas.addEventListener('pointerdown', (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  const loc = toLocal(e);
+  pointers.set(e.pointerId, loc);
+
+  if (pointers.size === 2){
+    panLast = null; tapCandidate = null; tapPreview = null;
+    const pts = [...pointers.values()];
+    pinchStartDist = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y) || 1;
+    pinchStartZoom = camZoom;
+    const mid = { x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2 };
+    pinchAnchorWorld = screenToWorld(mid);
+  } else if (pointers.size === 1){
+    panLast = loc;
+    const world = screenToWorld(loc);
+    tapCandidate = { loc, world, t: performance.now() };
+    tapPreview = world;
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  const loc = toLocal(e);
+  pointers.set(e.pointerId, loc);
+
+  if (pointers.size >= 2){
+    const pts = [...pointers.values()].slice(0,2);
+    const dist = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y) || 1;
+    camZoom = clampZoom(pinchStartZoom * (dist/pinchStartDist));
+    const mid = { x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2 };
+    const ez = effZoom();
+    // re-center so the point under the fingers stays put as we zoom
+    camCenter.x = pinchAnchorWorld.x - (mid.x - W/2)/ez;
+    camCenter.y = pinchAnchorWorld.y - (mid.y - H/2)/ez;
+    return;
+  }
+  if (panLast){
+    const ez = effZoom();
+    camCenter.x -= (loc.x - panLast.x)/ez;
+    camCenter.y -= (loc.y - panLast.y)/ez;
+    panLast = loc;
+  }
+  if (tapCandidate && Math.hypot(loc.x-tapCandidate.loc.x, loc.y-tapCandidate.loc.y) > TAP_MAX_DIST){
+    tapCandidate = null; tapPreview = null; // moved too far — this is a pan, not a tap
+    follow = null;
+  }
+});
+
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2){ pinchStartDist = null; pinchAnchorWorld = null; }
+  if (pointers.size === 0){ panLast = null; }
+}
+
+canvas.addEventListener('pointerup', (e) => {
+  if (tapCandidate && performance.now() - tapCandidate.t <= TAP_MAX_TIME){
+    spawnOrbitalPixel(tapCandidate.world); openBuild(false);   // clear the view to watch it go
+  }
+  tapCandidate = null; tapPreview = null;
+  endPointer(e);
+});
+canvas.addEventListener('pointercancel', (e) => {
+  endPointer(e);
+  panLast = null; tapCandidate = null; tapPreview = null;
+});
+
+// mouse wheel zoom, anchored at the cursor (mainly for desktop testing)
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const loc = toLocal(e);
+  const before = screenToWorld(loc);
+  const factor = Math.exp(-e.deltaY*0.0012);
+  camZoom = clampZoom(camZoom*factor);
+  const ez = effZoom();
+  camCenter.x = before.x - (loc.x - W/2)/ez;
+  camCenter.y = before.y - (loc.y - H/2)/ez;
+}, { passive:false });
+
+// --- time keys: the left one steps down through ever slower motion, the right one speeds back up ---
+const SLOW = [0.5, 0.25, 0.1, 0.01], FAST = [2, 5, 10];
+let pace = 1, paused = false;
+const slower = () => pace < 1 ? SLOW[SLOW.indexOf(pace)+1] || 1 : 0.5;      // after the slowest comes normal again
+const faster = () => pace < 1 ? 1 : FAST[FAST.indexOf(pace)+1] || 1;        // and the same the other way
+function setPace(to, hold){
+  pace = to; paused = hold;
+  const show = (id, text, on, label) => { const b = document.getElementById(id); b.textContent = text; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); };
+  show('slowBtn', (pace < 1 ? pace : 0.5) + 'x', pace < 1, (pace < 1 ? 'Now at ' + pace + ' times. ' : '') + (slower() === 1 ? 'Back to normal speed' : 'Slow down to ' + slower() + ' times'));
+  show('fastBtn', (pace < 1 ? 1 : pace > 1 ? pace : 2) + 'x', pace > 1, (pace > 1 ? 'Now at ' + pace + ' times. ' : '') + (faster() === 1 ? 'Back to normal speed' : 'Speed up to ' + faster() + ' times'));
+  const b = document.getElementById('pauseBtn');
+  b.classList.toggle('held', paused); b.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+}
+document.getElementById('pauseBtn').addEventListener('click', ()=> setPace(pace, !paused));
+document.getElementById('slowBtn').addEventListener('click', ()=> setPace(slower(), false));   // picking a speed also un-pauses
+document.getElementById('fastBtn').addEventListener('click', ()=> setPace(faster(), false));
+
+// --- planet board: biggest first; tap a name and the camera follows it ---
+const rows = new Map();   // a planet's entry -> its row on screen
+let boardKey = '';
+function paintBoard(){
+  const list = document.getElementById('planetList'), order = [...planets.values()].sort((p,q) => (!!p.lost-!!q.lost) || q.a.m-p.a.m);
+  const moonsOf = new Map(); for (const m of moons.values()) moonsOf.set(m.host, (moonsOf.get(m.host)||0)+1);
+  for (const [p, row] of rows) if (planets.get(p.id) !== p){ row.remove(); rows.delete(p); }
+  for (const p of order){
+    let row = rows.get(p);
+    if (!row){
+      row = document.createElement('li'); row.innerHTML = '<button type="button"><span></span><em></em></button>';
+      row.querySelector('span').textContent = p.name;
+      row.firstChild.addEventListener('click', ()=>{ followPlanet(p.id); if (follow) foldBoard(true); paintBoard(); });
+      rows.set(p, row);
+    }
+    const units = p.a.m/PIXEL_MASS, on = !!follow && follow.id === p.id, b = row.firstChild;
+    row.className = p.lost ? 'lost' : on ? 'on' : p.shown ? 'new' : '';
+    b.setAttribute('aria-pressed', String(on)); b.disabled = !!p.lost;
+    row.querySelector('em').textContent = p.lost ? (p.eaten ? 'swallowed' : 'lost') : units < 0.95 ? units.toFixed(1) : Math.round(units);
+  }
+  const key = order.map(p => p.name).join();
+  if (key !== boardKey){ boardKey = key; for (const p of order) list.append(rows.get(p)); }   // only reshuffle when the ranking changes
+  // our own planets weigh what they really do; anything else is taken to be as dense as Earth
+  const massOf = (t, units) => { const q = BOOK.get(t.name) || (worlds.get(t.id) === 'jupiter' && BOOK.get('Jupiter')); return q ? q.mass*units/unitsFor(scaleFor(q.wide)) : units; };
+  // facts about the planet being followed, next to Earth's own
+  const card = document.getElementById('card'), t = follow && planets.get(follow.id);
+  card.hidden = !t;
+  if (t){
+    const a = t.a, units = a.m/PIXEL_MASS, o = laps.get(t.id), last = o && o.past.at(-1), sky = air.get(t.id), sea = sky ? Math.round((sky.wet||0)*100) : 0, mo = moonsOf.get(t.id);
+    const num = v => v >= 10 ? Math.round(v).toLocaleString('en') : v.toFixed(1), years = v => num(v) + (num(v) === '1.0' ? ' year' : ' years');   // always Earth's, like the clock across from it
+    const day = v => v > 999 ? 'hardly turns' : (v < 0.95 ? v.toFixed(2) : num(v)) + (v >= 0.95 && num(v) === '1.0' ? ' day' : ' days');
+    const facts = [['Age', years(calendar()-a.born)], ['Orbit', last || (o && o.time) ? years((last ? last.time : o.time)*sun.lapse/EARTH.year) : 'timing it'],
+      ['Size', num(units <= 1 ? Math.sqrt(units) : a.R/EARTH.R) + '\u00d7 Earth'], ['Mass', num(massOf(t, units)) + '\u00d7 Earth'], ['Day', day(EARTH.spin/Math.abs((a.n < 2 && clocks.get(t.id)) || t.spin || 1e-9))]];
+    if (sea) facts.push([sky.frozen > 0.5 ? 'Ice' : 'Sea', sea + '%']);
+    if (mo) facts.push(['Moons', mo]);
+    card.querySelector('span').textContent = t.name;
+    const dl = card.querySelector('dl');
+    while (dl.children.length > facts.length*2) dl.lastChild.remove();
+    while (dl.children.length < facts.length*2) dl.append(document.createElement(dl.children.length&1 ? 'dd' : 'dt'));
+    facts.forEach(([k, v], n) => { dl.children[n*2].textContent = k; dl.children[n*2+1].textContent = v; });
+  }
+  const alive = order.filter(p => !p.lost).length;
+  document.getElementById('planetCount').textContent = alive;
+  document.getElementById('boardHandle').setAttribute('aria-label', 'Planets, ' + alive);
+  document.getElementById('board').classList.toggle('fresh', order.some(p => p.shown > 0 && !p.lost));   // lights up for a moment when there is a new one
+}
+document.getElementById('boardHandle').addEventListener('click', e => {
+  foldBoard(!document.getElementById('board').classList.contains('shut'));
+});
+function foldBoard(on){
+  document.getElementById('board').classList.toggle('shut', on);
+  document.getElementById('boardHandle').setAttribute('aria-expanded', String(!on));
+}
+document.getElementById('cardName').addEventListener('click', ()=>{ follow = null; paintBoard(); });
+// the yardstick: Earth as it is in the solar system scene, going round the Sun
+const EARTH = (() => {
+  const r = AU, speed = Math.sqrt(SUN_GM/(r*r+36)*r), units = 1;
+  return { units, R: PX/2, year: 2*Math.PI*r/(speed*DT*SUB), spin: 0.036 };   // year in simulation steps, spin in radians per unit of time
+})();
+
+// --- view buttons: zoom about the middle of the visible sky, or glide home ---
+// goal = { x, y, z }: the world point to bring to the middle of the sky, and the zoom
+let camGoal = null;
+let follow = null;         // { id, ox, oy, z }: planet the camera rides with, the gap left to close, and a zoom to ease to
+function followPlanet(id){
+  const p = planets.get(id); if (!p || p.lost) return;
+  if (follow && follow.id === id){ follow = null; return; }   // tapping it again lets go
+  const v = viewNow(), a = clumpInfo().get(id); if (!a) return;
+  camGoal = null;
+  follow = { id, ox: v.x-a.x, oy: v.y-a.y, z: clampZoom(rideZoom(a)/ZOOM) };
+}
+// close enough to see the planet, far enough out for its main moons
+function rideZoom(a){
+  let far = 0; for (const m of moons.values()) if (m.host === a.id && (a.n < 2 || m.a < a.R*32)) far = Math.max(far, m.a);
+  return far ? Math.min(1.3, 0.43*Math.min(W, skyHeight())/far) : Math.max(0.2, Math.min(0.7, a.R*0.03));
+}
+// called as each frame is drawn, so the planet sits perfectly still on screen
+function ride(){
+  if (!follow) return;
+  let m = 0, x = 0, y = 0;
+  for (const p of pixels) if (p.clumpId === follow.id){ m += p.mass; x += p.x*p.mass; y += p.y*p.mass; }
+  if (!m){ follow = null; return; }
+  const k = calm ? 0 : 0.84;
+  follow.ox *= k; follow.oy *= k;
+  let z = camZoom;
+  if (follow.z){ z *= Math.pow(follow.z/z, calm ? 1 : 0.12); if (Math.abs(Math.log(follow.z/z)) < 0.004){ z = follow.z; follow.z = 0; } }
+  lookAt({ x: x/m+follow.ox, y: y/m+follow.oy, z });
+  if (tapCandidate) tapPreview = tapCandidate.world = screenToWorld(tapCandidate.loc);
+}
+function clampZoom(z){ return Math.min(CAM_ZOOM_MAX, Math.max(Math.min(W, skyHeight())/2/(MAP_EDGE*1.12*ZOOM), z)); }   // zooming out stops once the whole map is in view
+const skyOffset = ez => (skyHeight()/2 - H/2)/ez;     // from the screen's centre to the sky's
+const viewNow = () => ({ x: camCenter.x, y: camCenter.y + skyOffset(effZoom()), z: camZoom });
+function lookAt(v){ camZoom = v.z; camCenter = { x: v.x, y: v.y - skyOffset(effZoom()) }; }
+function glide(){
+  if (!camGoal) return;
+  const v = viewNow(), k = calm ? 1 : 0.2;
+  v.z *= Math.pow(camGoal.z/v.z, k); v.x += (camGoal.x-v.x)*k; v.y += (camGoal.y-v.y)*k;
+  const near = Math.hypot(camGoal.x-v.x, camGoal.y-v.y)*ZOOM*v.z < 0.4 && Math.abs(Math.log(camGoal.z/v.z)) < 0.002;
+  lookAt(near ? camGoal : v);
+  if (near && !zoomHeld) camGoal = null;
+}
+function zoomBy(f){
+  if (follow){ follow.z = clampZoom((follow.z || camZoom)*f); return; }
+  camGoal = camGoal || viewNow(); camGoal.z = clampZoom(camGoal.z*f); }
+let zoomHeld = 0;          // -1 or 1 while a zoom button is being held down
+for (const [id, dir] of [['zoomInBtn', 1], ['zoomOutBtn', -1]]){
+  const b = document.getElementById(id); let wait = 0;
+  const stop = () => { clearTimeout(wait); zoomHeld = 0; };
+  b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); zoomBy(dir > 0 ? 1.6 : 1/1.6); wait = setTimeout(()=>{ zoomHeld = dir; }, 320); });
+  for (const t of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(t, stop);
+  b.addEventListener('click', e => { if (e.detail === 0) zoomBy(dir > 0 ? 1.6 : 1/1.6); });  // keyboard
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+document.getElementById('centreBtn').addEventListener('click', ()=>{ follow = null; camGoal = { x: sun.x, y: sun.y, z: camGoal ? camGoal.z : camZoom }; });
+// touching the sky always takes over from a glide
+for (const t of ['pointerdown','wheel']) canvas.addEventListener(t, ()=>{ camGoal = null; if (follow && (t === 'wheel' || pointers.size)) follow.z = 0; }, { capture: true, passive: true });
+// everything for making things sits in a tray that Build opens and closes
+const buildBtn = document.getElementById('buildBtn'), tray = document.getElementById('tray');
+function openBuild(on){ tray.hidden = !on; buildBtn.setAttribute('aria-expanded', String(on)); }
+buildBtn.addEventListener('click', ()=> openBuild(tray.hidden));
+addEventListener('keydown', e => { if (e.key === 'Escape' && !tray.hidden){ openBuild(false); buildBtn.focus(); } });
+// folded away, the key still shows what the next tap will drop
+function paintBuild(){
+  buildBtn.dataset.kind = planetKind || 'rock'; buildBtn.toggleAttribute('data-ice', iceMode);
+  document.getElementById('buildSpeed').textContent = launch === 1 ? '' : launch + 'x';
+  buildBtn.classList.toggle('extra', launch !== 1 || (iceMode && !!planetKind));
+  document.getElementById('rockBtn').setAttribute('aria-pressed', String(!planetKind));
+  for (const o in KINDS) document.getElementById(o + 'Btn').setAttribute('aria-pressed', String(o === planetKind));
+}
+document.getElementById('rockBtn').addEventListener('click', ()=>{ planetKind = null; paintBuild(); });
+document.getElementById('resetBtn').addEventListener('click', reset);
+for (const k in KINDS) document.getElementById(k + 'Btn').addEventListener('click', ()=>{ // one or the other, or tap again for neither
+  planetKind = planetKind === k ? null : k; paintBuild();
+});
+document.getElementById('launchBtn').addEventListener('click', (e)=>{
+  const b = e.currentTarget, next = () => LAUNCH[(LAUNCH.indexOf(launch)+1) % LAUNCH.length];
+  launch = next(); paintBuild();
+  b.querySelector('b').textContent = launch + 'x';
+  b.setAttribute('aria-pressed', String(launch !== 1));
+  b.setAttribute('aria-label', 'Launch speed, now ' + launch + ' times. Tap for ' + next() + ' times');
+});
+document.getElementById('iceBtn').addEventListener('click', (e)=>{
+  iceMode = !iceMode; paintBuild();
+  e.currentTarget.setAttribute('aria-pressed', String(iceMode));
+});
+document.getElementById('moonBtn').addEventListener('click', addMoon);
+document.getElementById('flipBtn').addEventListener('click', (e)=>{
+  spin = -spin; flipShown = 130;
+  e.currentTarget.classList.toggle('back', spin > 0);
+  e.currentTarget.setAttribute('aria-label', 'Flip orbit. Next one goes ' + (spin < 0 ? 'anticlockwise' : 'clockwise'));
+});
+document.getElementById('starSelect').addEventListener('change', (e)=>{ setStar(e.target.value); });
+// the scene list always springs back to its title, so the same scene can be picked again
+document.getElementById('sceneSelect').addEventListener('change', (e)=>{ const v = e.target.value; e.target.value = ''; if (v){ loadPreset(v); openBuild(false); } });
+
+
+// ---------------------------------------------------------------- drawing --
+let frame = 0;                       // simulation frames so far; drives every animation
+const beamAngle = (more = 0) => (frame+more)*0.021; // a full pulsar sweep takes about five seconds
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const NOISE = Float32Array.from({ length: 4096 }, (_, i) => hash(i, i*0.37, 2.1));
+function noise(x, y){
+  const x0 = Math.floor(x), y0 = Math.floor(y), fx = x-x0, fy = y-y0, u = fx*fx*(3-2*fx), v = fy*fy*(3-2*fy);
+  const at = (i, j) => NOISE[((j&63)<<6) | (i&63)];
+  return (at(x0,y0)*(1-u)+at(x0+1,y0)*u)*(1-v) + (at(x0,y0+1)*(1-u)+at(x0+1,y0+1)*u)*v;
+}
+const pack = (r, g, b, a = 255) => (a<<24 | b<<16 | g<<8 | r) >>> 0;
+const mix = (a, b, t) => a + (b-a)*t;
+
+// Magma by temperature: rock, charred crust, dull red, orange, yellow, white hot
+const MAGMA = [[0,'#241a1c'],[0.14,'#3a1414'],[0.28,'#6d1a10'],[0.42,'#b0310f'],[0.56,'#e8590f'],[0.70,'#ff8f1f'],[0.84,'#ffc94a'],[1,'#fff7dc']];
+const HEAT = Array.from({ length: 65 }, (_, i) => {
+  const t = i/64; let k = 1; while (k < MAGMA.length-1 && MAGMA[k][0] < t) k++;
+  const [t0, c0] = MAGMA[k-1], [t1, c1] = MAGMA[k], a = hexToRgb(c0), b = hexToRgb(c1), f = (t-t0)/(t1-t0);
+  return a.map((v, j) => Math.round(mix(v, b[j], f)));
+});
+const heatCss = HEAT.map(c => `rgb(${c})`);
+const heatOf = t => Math.max(0, Math.min(64, Math.round(t*64)));
+const RGB = new Map();
+const rgbOf = hex => { let c = RGB.get(hex); if (!c) RGB.set(hex, c = hexToRgb(hex)); return c; };
+// rock colour at a temperature, with light 0..1 falling on it; hot rock shines on its own
+function rockColor(base, T, light, out){
+  const c = rgbOf(base), h = HEAT[heatOf(T)], k = Math.min(1, Math.max(0, (T-0.03)/0.2));
+  for (let j=0;j<3;j++) out[j] = mix(c[j]*light, h[j]*(T > 0.25 ? 1 : 0.6+0.4*light), k);
+  return out;
+}
+
+function makeSprite(w, h){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  return { c, x, w, h, key: '' };
+}
+// soft round glow, tinted per use, drawn once per colour
+const glows = new Map();
+function glowSprite(rgb){
+  const key = rgb.join(); let s = glows.get(key);
+  if (!s){
+    s = makeSprite(128, 128);
+    const g = s.x.createRadialGradient(64,64,0,64,64,64);
+    for (const [t, a] of [[0,1],[0.18,0.62],[0.4,0.24],[0.7,0.06],[1,0]]) g.addColorStop(t, `rgba(${key},${a})`);
+    s.x.fillStyle = g; s.x.fillRect(0,0,128,128);
+    glows.set(key, s);
+  }
+  return s.c;
+}
+function glow(rgb, x, y, r, alpha){
+  const ez = effZoom(), dx = Math.abs(x-camCenter.x)-r, dy = Math.abs(y-camCenter.y)-r;
+  if (alpha < 0.02 || dx > W/2/ez || dy > H/2/ez) return;
+  ctx.globalAlpha = Math.min(1, alpha); ctx.drawImage(glowSprite(rgb), x-r, y-r, r*2, r*2); ctx.globalAlpha = 1; }
+
+const HAZE_DRY = [196,160,128], HAZE_WET = [112,190,255], HAZE_HOT = [255,120,60];
+const mixRgb = (a, b, t) => [mix(a[0],b[0],t), mix(a[1],b[1],t), mix(a[2],b[2],t)];
+// water, from ice (thaw 0) to open sea (thaw 1), with slow swell and pale shallows
+function seaColor(thaw, ice, gx, gy, depth, light, grit, out){
+  const c = rgbOf(ice), swell = noise(gx*1.6+(frame+beat)*0.012, gy*1.6-(frame+beat)*0.009);
+  const s = depth < 0.22 ? SHALLOW : swell > 0.66 ? CREST : swell > 0.36 ? SEA : ABYSS;
+  const melted = thaw >= 1 ? 1 : grit < thaw ? Math.min(1, thaw*1.4) : 0;
+  const shine = thaw >= 1 && light > 1 && swell > 0.8 ? 1.35 : 1;
+  for (let j=0;j<3;j++) out[j] = mix(c[j]*(0.92+grit*0.12), s[j]*shine, melted)*Math.min(1.05, light*0.9+0.12);
+}
+const ABYSS = [24,82,168], SEA = [38,112,206], CREST = [72,150,232], SHALLOW = [116,204,232];
+
+// ---- bodies: each one is painted as a single piece of pixel art, one cell at
+// a time, on a grid that travels with it. A cell belongs to whichever pixel is
+// nearest, so you see plates of rock with magma glowing in the seams.
+const ATLAS_W = 256, ATLAS_H = 512;
+const atlas = makeSprite(ATLAS_W, ATLAS_H);
+const atlasData = atlas.x.createImageData(ATLAS_W, ATLAS_H);
+const atlas32 = new Uint32Array(atlasData.data.buffer);
+const d1 = new Float32Array(200*200), d2 = new Float32Array(200*200), who = new Int16Array(200*200), field = new Float32Array(200*200);
+
+function drawBodies(ez){
+  const groups = new Map();
+  const loose = [];
+  for (const p of pixels) if (p.x === p.x){ let g = groups.get(p.clumpId); if (!g) groups.set(p.clumpId, g = []); g.push(p); }
+  // keep cells at least ~1.3 screen px so far-out planets stay crisp
+  const cell = PX*Math.max(1, Math.ceil(0.8/(PX*ez)));
+  const m = 40/ez, view = { l: camCenter.x-W/2/ez-m, r: camCenter.x+W/2/ez+m, t: camCenter.y-H/2/ez-m, b: camCenter.y+H/2/ez+m };
+  const placed = []; let sx = 1, sy = 1, row = 0;
+  const col = [0,0,0];
+  for (const g of groups.values()){
+    if (g.length === 1 && (g[0].size < PX*1.6 || g[0].dust)){ loose.push(g[0]); continue; }
+    let M = 0, cx = 0, cy = 0, heat = 0;
+    for (const p of g){ M += p.mass; cx += p.x*p.mass; cy += p.y*p.mass; heat += p.temp*p.mass; }
+    cx /= M; cy /= M; heat /= M;
+    let ext = 0;
+    for (const p of g) ext = Math.max(ext, Math.abs(p.x-cx)+p.size*0.62, Math.abs(p.y-cy)+p.size*0.62);
+    const sky = air.get(g[0].clumpId), rock = ext;
+    const runny = g[0].goo || 0, ground = Math.min(rock, bodyRadius(M/PIXEL_MASS)*1.12);
+    const deep = sky && sky.thick > 0.05 && runny < 0.5 ? Math.max(cell, PX*(0.7+1.1*sky.thick)) : 0; // depth of its air
+    ext += deep;
+    if (cx+ext < view.l || cx-ext > view.r || cy+ext < view.t || cy-ext > view.b) continue;
+    const c = Math.max(cell, Math.ceil(ext/90/PX)*PX), half = Math.min(95, Math.ceil(ext/c)), w = half*2+1;
+    if (sx + w + 1 > ATLAS_W){ sx = 1; sy += row + 1; row = 0; }
+    if (sy + w + 1 > ATLAS_H){ loose.push(...g); continue; }
+    d1.fill(9, 0, w*w); d2.fill(9, 0, w*w);
+    // molten bodies are drawn as one liquid: every pixel adds to a field and the
+    // surface is wherever the field is strong enough, which gives smooth necks
+    const melty = heat > 0.55 || runny > 0.04;
+    if (melty) field.fill(0, 0, w*w);
+    for (let k=0;k<g.length;k++){
+      const p = g[k], gx = (p.x-cx)/c + half, gy = (p.y-cy)/c + half, rad = p.size*0.5/c, reach = Math.max(rad*1.24, 0.72), span = melty ? reach*1.7 : reach;
+      const x0 = Math.max(0, Math.ceil(gx-span)), x1 = Math.min(w-1, Math.floor(gx+span)), y0 = Math.max(0, Math.ceil(gy-span)), y1 = Math.min(w-1, Math.floor(gy+span));
+      for (let y=y0;y<=y1;y++) for (let x=x0;x<=x1;x++){
+        const d = Math.hypot(x-gx, y-gy)/reach, i = y*w+x;
+        if (melty){ const q = 1 - d*d/2.89; if (q <= 0) continue; field[i] += q*q; } else if (d > 1.02) continue;
+        if (d < d1[i]){ d2[i] = d1[i]; d1[i] = d; who[i] = k; } else if (d < d2[i]) d2[i] = d;
+      }
+    }
+    if (melty) for (let i=0;i<w*w;i++) if (d1[i] > 1.02) d1[i] = field[i] > 0.5 ? 1.02 : 9;
+    const lx = sun.x-cx, ly = sun.y-cy, ll = Math.hypot(lx, ly) || 1, R = rock/c;
+    const wet = sky ? sky.wet||0 : 0, melted = sky ? 1-(sky.frozen||0) : 1, cloud = sky ? sky.cloud : 0, drift = (frame+beat)*0.006;
+    const haze = sky ? mixRgb(mixRgb(HAZE_DRY, HAZE_WET, Math.min(1, (wet+cloud)*4)), HAZE_HOT, Math.min(1, Math.max(0, heat-0.3)*2.2)) : HAZE_DRY;
+    const big = g[0].size > PX*1.6;
+    // surface patterns are looked up in a frame that turns with the body
+    const id = g[0].clumpId, turn = (turned.get(id) || 0) + (turning.get(id) || 0)*fine, tc = Math.cos(turn), ts = Math.sin(turn), sc = c/PX*0.21;
+    for (let y=0;y<w;y++) for (let x=0;x<w;x++){
+      const i = y*w+x, o = (sy+y)*ATLAS_W + sx+x;
+      const by = (x > 0 && d1[i-1]<9) + (x < w-1 && d1[i+1]<9) + (y > 0 && d1[i-w]<9) + (y < w-1 && d1[i+w]<9);
+      const hole = d1[i] > 1.02;
+      if (hole ? by < 3 : by < 2 && g.length > 6){ // open space, or a lone bump to trim off the outline
+        // air: three flat bands fading out from the ground, brighter by day
+        const h = deep ? Math.max(0, (Math.hypot(x-half, y-half)*c - ground*0.96)/deep) : 9;
+        if (h > 1){ atlas32[o] = 0; continue; }
+        const day = ((x-half)*lx + (y-half)*ly)/ll/R, band = h < 0.34 ? 0.62 : h < 0.67 ? 0.34 : 0.15;
+        atlas32[o] = pack(haze[0], haze[1], haze[2], 150*sky.thick*(1-runny*2)*band*(0.55+0.45*Math.max(-0.6, Math.min(1, day*1.4))));
+        continue;
+      }
+      if (hole) who[i] = x > 0 && d1[i-1]<9 ? who[i-1] : who[i+1]; // close pinholes between touching pixels
+      const p = g[who[i]];
+      const jx = Math.round(x-half-(p.x-cx)/c), jy = Math.round(y-half-(p.y-cy)/c);
+      const grit = NOISE[(p.seed + jx*17 + jy*131) & 4095];
+      let T = p.temp;
+      const seam = big && d2[i]-d1[i] < 0.16;
+      if (T > 0.02 || heat > 0.05){
+        // crust forms in slow patches with glowing veins between them
+        const ux = ((x-half)*tc + (y-half)*ts)*sc + (id&31), uy = ((y-half)*tc - (x-half)*ts)*sc + (id>>5&31);
+        const n = noise(ux, uy), vein = 1 - Math.abs(noise(ux*1.1+17, uy*1.1+9) - 0.5)*8;
+        T += (n-0.55)*0.55*Math.min(1, T*2.2)*(1.15-T) + (grit-0.5)*0.05;
+        if (vein > 0 && heat > 0.08) T = Math.max(T, Math.min(0.9, p.temp*0.7 + heat*0.55*vein + 0.12*vein));
+        if (seam) T = Math.max(T, Math.min(0.85, heat*1.25));
+      }
+      // three flat bands of light from the star, dithered where they meet
+      const lit = ((x-half)*lx + (y-half)*ly)/ll/R + (((x+y)&1) ? 0.07 : -0.07);
+      const light = lit > 0.18 ? 1.06 : lit > -0.28 ? 0.8 : 0.5;
+      const gx = ((x-half)*tc + (y-half)*ts)*sc, gy = ((y-half)*tc - (x-half)*ts)*sc;
+      if (p.water || (wet > 0.01 && T < 0.3 && noise(gx*0.8+id*0.7, gy*0.8+40) < 0.12+wet*0.72)){
+        seaColor(p.water ? p.thaw : melted, p.water ? p.base : ICE[(grit*3.99)|0], gx, gy, p.water ? 0.6 : (0.12+wet*0.72-noise(gx*0.8+id*0.7, gy*0.8+40))*5, light, grit, col);
+      } else rockColor(p.base, T, light*(0.93+grit*0.14)*(seam ? 0.86 : 1), col);
+      if (cloud > 0.02){
+        // clouds slide over the ground a little faster than it turns
+        const cx1 = gx*Math.cos(drift)-gy*Math.sin(drift), cy1 = gx*Math.sin(drift)+gy*Math.cos(drift);
+        const f = noise(cx1*0.9+id*1.3+90, cy1*1.7+7)*0.75 + noise(cx1*2.6+5, cy1*3.6+60)*0.25;
+        const k = f - (0.80-cloud*0.52);
+        if (k > 0.02){ // bright tops, greyer edges, ground showing through where it is thin
+          const v = 255*Math.min(1, light*0.98)*(k > 0.22 ? 1 : k > 0.12 ? 0.9 : 0.78), q = k > 0.07 ? 0.94 : 0.5;
+          col[0] = mix(col[0], v*0.94, q); col[1] = mix(col[1], v*0.97, q); col[2] = mix(col[2], v, q);
+        }
+      }
+      atlas32[o] = pack(Math.min(255,col[0]), Math.min(255,col[1]), Math.min(255,col[2]));
+    }
+    for (let q=-1;q<=w;q++){ atlas32[(sy-1)*ATLAS_W+sx+q] = 0; atlas32[(sy+w)*ATLAS_W+sx+q] = 0; }
+    for (let q=0;q<w;q++){ atlas32[(sy+q)*ATLAS_W+sx-1] = 0; atlas32[(sy+q)*ATLAS_W+sx+w] = 0; }
+    placed.push({ id: g[0].clumpId, base: g[0].base, air: deep ? sky.thick : 0, haze,  sx, sy, w, x: cx-(half+0.5)*c, y: cy-(half+0.5)*c, s: w*c, cx, cy, ext, lum: Math.min(ext, ground*1.25), heat });
+    sx += w+1; row = Math.max(row, w);
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  for (const b of placed) if (b.heat > 0.12) glow([255,96,28], b.cx, b.cy, b.lum*1.55 + 2, (b.heat-0.12)*0.5);
+  for (const b of placed) if (b.air) glow(b.haze.map(Math.round), b.cx, b.cy, b.ext*1.25+1, b.air*0.12);
+  ctx.globalCompositeOperation = 'source-over';
+  drawStrands(ez);
+  for (const b of placed){
+    const t = wakes.get(b.id); if (!t || t.length < 8) continue;
+    const n = t.length/4, h = DT*SUB/3, path = [t[0], t[1], b.heat];
+    for (let k=1;k<n;k++){
+      const [x0, y0, u0, v0, x1, y1, u1, v1] = t.slice(k*4-4, k*4+4);
+      for (let q=1;q<=6;q++){ // follow the curve the planet really took (cubic through both ends and headings)
+        const f = q/6, g = 1-f, B = 3*g*g*f, C = 3*g*f*f, D = f*f*f, A = g*g*g;
+        path.push(A*x0+B*(x0+u0*h)+C*(x1-u1*h)+D*x1, A*y0+B*(y0+v0*h)+C*(y1-v1*h)+D*y1, b.heat);
+      }
+    }
+    ctx.strokeStyle = b.heat > 0.12 ? heatCss[heatOf(b.heat*0.8)] : b.base;
+    drawTail(path, fine < 0, b.cx, b.cy, b.lum + tailLength(t[t.length-2], t[t.length-1], 7, b.heat), f => { ctx.globalAlpha = f*f*0.34; ctx.lineWidth = b.lum*1.7*(0.25+0.75*f); });
+    ctx.globalAlpha = 1;
+  }
+  if (placed.length){
+    atlas.x.putImageData(atlasData, 0, 0, 0, 0, ATLAS_W, Math.min(ATLAS_H, sy+row+2));
+    for (const b of placed) ctx.drawImage(atlas.c, b.sx, b.sy, b.w, b.w, b.x, b.y, b.s, b.s);
+  }
+  // loose pixels, with a glowing tail while they fly
+  let motes = 0, mx = 0, my = 0; const lanes = new Array(15).fill(0), wide = Math.max(sun.zone.melt*2.4, sun.r*2.2);
+  for (const p of loose) if (p.dust){ motes++; const pr = Math.hypot(p.x-sun.x, p.y-sun.y)||1; mx += (p.x-sun.x)/pr; my += (p.y-sun.y)/pr; const k = (Math.hypot(p.x-sun.x, p.y-sun.y)-sun.r)/(wide-sun.r)*14; for (const j of [-1,0,1]){ const q = Math.floor(k)+j; if (q >= 0 && q < 14) lanes[q] += p.units*(j ? 0.5 : 1)*Math.min(1, p.dust/200); } }
+  const round = (1 - Math.hypot(mx, my)/Math.max(1, motes))**2;   // the glow comes up only once the matter has spread right round
+  if (motes > 3 && !sun.twin && round > 0.02){
+    const g = ctx.createRadialGradient(sun.x, sun.y, sun.r*0.9, sun.x, sun.y, wide);
+    lanes.forEach((u, k) => g.addColorStop(k/14, `rgba(255,${150-k*5},${60-k*3},${(round*Math.min(0.16, ((lanes[k-1]||0)+u+(lanes[k+1]||0))*0.0022)*Math.min(1, (14-k)/7)).toFixed(3)})`));
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sun.x, sun.y, wide, 0, 6.2832); ctx.arc(sun.x, sun.y, sun.r*0.9, 0, 6.2832, true); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  }
+  dustFlecks = Math.max(5, Math.min(24, Math.round(3200/Math.max(1, motes))));
+  for (const p of loose){
+    if (p.dust){ drawDust(p, ez); continue; }
+    const w = p.size;
+    if (p.trail.length) drawTail(p.trail, fine < 0, p.x, p.y, tailLength(p.vx, p.vy, p.tail, p.water ? 0 : p.temp), (f, T) => {
+      ctx.strokeStyle = !p.water && T > 0.12 ? heatCss[heatOf(T*(0.55+0.45*f))] : p.base;
+      ctx.globalAlpha = f*f*(p.water ? 0.5 : T > 0.12 ? 0.75 : 0.22); ctx.lineWidth = Math.max(w*(0.25+0.6*f), 0.9/ez);
+    });
+    ctx.globalAlpha = 1;
+    const dx = p.x-sun.x, dy = p.y-sun.y, r = Math.hypot(dx, dy) || 1;
+    if (p.water) seaColor(p.thaw, p.base, 0, 0, 1, 1, 0.5, col); else rockColor(p.base, p.temp, 0.95, col);
+    ctx.fillStyle = `rgb(${col.map(v=>Math.min(255,Math.round(v)))})`;
+    const earth = worlds.get(p.clumpId) === 'earth', s = Math.max(p.size, (earth || known.has(p.clumpId) ? 2.2 : moons.has(p.clumpId) ? 1.1+Math.min(1, p.size/PX*2) : p.units < 0.3 ? 1 : 1.5)/ez);
+    if (earth && p.temp < 0.3){ ctx.globalAlpha = 0.28; ctx.fillRect(p.x-s, p.y-s/2, s*2, s); ctx.fillRect(p.x-s/2, p.y-s, s, s*2); ctx.globalAlpha = 1; }   // a rim of air
+    if (sun.hole && r < sun.r*5){
+      // tides near the hole draw matter out into a thread, and it reddens as it sinks
+      const pull = Math.min(5, 1 + 9*Math.pow(sun.r/r, 2.2));
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(dy, dx));
+      ctx.globalAlpha = Math.max(0.1, Math.min(1, (r-sun.r)/(sun.r*0.8)));
+      ctx.fillRect(-s*pull/2, -s/Math.sqrt(pull)/2, s*pull, s/Math.sqrt(pull)); ctx.restore(); ctx.globalAlpha = 1;
+    } else ctx.fillRect(p.x-s/2, p.y-s/2, s, s);
+  }
+}
+
+// Saturn's rings from above, to scale: the faint C ring, the bright B ring, the
+// Cassini gap, then the A ring, with the planet's shadow falling across them.
+const rings = makeSprite(47, 47);
+function drawRings(ez){
+  for (const [id, name] of known){
+    if (name !== 'Saturn') continue;
+    const a = clumpInfo().get(id); if (!a || a.m < PIXEL_MASS*45 || a.heat > 0.55) return;
+    const R = 9.45*PX/2, cell = PX/2, out = 23.5*cell, sh = Math.atan2(a.y-sun.y, a.x-sun.x), key = Math.round(sh*24);
+    if (out*ez < 2.5) return;
+    if (rings.key !== key){
+      rings.key = key; const g = rings.x, c = Math.cos(sh), n = Math.sin(sh); g.clearRect(0, 0, 47, 47);
+      for (let y=-23;y<=23;y++) for (let x=-23;x<=23;x++){
+        const q = Math.hypot(x, y)*cell/R, k = NOISE[(Math.round(q*60)*7)&4095]; if (q < 1.24 || q > 2.27) continue;
+        const [col, al] = q < 1.53 ? ['#8d7c62', 0.30] : q < 1.95 ? ['#e2cfa8', 0.62+0.3*k] : q < 2.03 ? ['#000000', 0] : ['#bda986', 0.5+0.2*k];
+        const along = x*c+y*n, dark = along > 0 && Math.abs(x*n-y*c)*cell < R;
+        g.globalAlpha = al*(dark ? 0.18 : 1); g.fillStyle = col; g.fillRect(x+23, y+23, 1, 1);
+      }
+    }
+    ctx.globalAlpha = Math.min(1, (0.55-a.heat)*4); ctx.drawImage(rings.c, a.x-out, a.y-out, out*2, out*2); ctx.globalAlpha = 1;
+  }
+}
+function drawMoonNames(ez){
+  const taken = []; let info = null;
+  ctx.fillStyle = '#c9cdea';
+  for (const [id, m] of moons){
+    if (!m.name || m.a*ez < 20) continue;
+    const a = (info = info || clumpInfo()).get(id); if (!a) continue;
+    if (taken.some(t => Math.abs(t.x-a.x)*ez < 46 && Math.abs(t.y-a.y)*ez < 13)) continue;
+    taken.push(a); ctx.globalAlpha = Math.min(0.55, (m.a*ez-20)/40); label(m.name, a.x, a.y-5/ez, 12, 'bottom');
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Rock that has been baked apart: each pixel becomes a puff of embers that smears
+// out along its orbit, and together they make up a glowing disc.
+let dustFlecks = 24;       // per pixel, shared out so a big disc costs no more to draw than a small one
+function drawDust(p, ez){
+  const age = p.dust+beat, open = Math.min(1, age/110), n = Math.min(dustFlecks, 10 + Math.round(p.units*2)), s = Math.max(PX*1.3, 1.5/ez);
+  const wide = (p.size*0.5 + PX*7*open)*(1+open*0.7), t = age*0.02, smear = Math.min(0.42, Math.max(0, age-20)*0.0022) + Math.min(2.4, Math.max(0, age-240)*0.0012);
+  const c0 = sun.twin ? nearStar(p.x, p.y) : sun, hx = c0.x, hy = c0.y, rx = p.x-hx, ry = p.y-hy, r = Math.hypot(rx, ry) || 1;
+  for (let k=0;k<n;k++){
+    const a = NOISE[(p.seed+k*37)&4095]*6.283 + t*(0.6+NOISE[(p.seed+k*11)&4095]), d = Math.sqrt(NOISE[(p.seed+k*91)&4095])*wide, f = NOISE[(p.seed+k*53+(p.dust>>3))&4095];
+    const turn = (NOISE[(p.seed+k*71)&4095]+NOISE[(p.seed+k*17)&4095]-1)*smear, c = Math.cos(turn), z = Math.sin(turn), out = 1 + Math.cos(a)*d/r, side = Math.sin(a)*d/r;
+    const x = (rx*c-ry*z)*out - (ry*c+rx*z)*side, y = (ry*c+rx*z)*out + (rx*c-ry*z)*side;
+    ctx.fillStyle = heatCss[heatOf(p.temp*(0.45+0.6*f))]; ctx.globalAlpha = (1-0.15*open)*(0.45+0.55*f);
+    ctx.fillRect(hx+x-s/2, hy+y-s/2, s, s);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// The goo between a wreck and a glob leaving it. Drawn under both bodies as a
+// curved thread that necks in as it stretches, then parts in the middle and
+// draws back as two tapering tails.
+function drawStrands(ez){
+  const s = Math.max(PX, 1.3/ez);
+  for (const p of pixels){
+    if (!p.strand || !p.anchor) continue;
+    const q = p.anchor, dx = q.x-p.x, dy = q.y-p.y, d = Math.hypot(dx, dy) || 1;
+    const u = Math.min(1, Math.max(d/strandReach(p), 1-p.strand/10));   // 0 fresh, 1 about to go
+    const wide = Math.min(p.goob*1.1, PX*4.5), bow = (NOISE[p.seed]-0.5)*0.55*d, n = Math.ceil(d/s)+1;
+    const mx = (p.x+q.x)/2 - dy/d*bow, my = (p.y+q.y)/2 + dx/d*bow;
+    for (let k=0;k<=n;k++){
+      const f = k/n, g = 1-f, end = Math.abs(2*f-1);
+      const w = wide*((1-u)**1.4*(0.35+0.65*end) + u*(end**2.6*0.8 - 0.22));
+      if (w < s*0.4) continue;
+      const x = g*g*p.x + 2*g*f*mx + f*f*q.x, y = g*g*p.y + 2*g*f*my + f*f*q.y, z = Math.max(s, Math.round(w/s)*s);
+      ctx.fillStyle = p.water ? SPRAY[2] : heatCss[heatOf(mix(p.temp, q.temp, f)*(0.62+0.38*end)*(1-0.25*u))];
+      ctx.globalAlpha = Math.min(1, w/s)*(1-0.4*u);
+      ctx.fillRect(p.x+Math.round((x-p.x)/s)*s-z/2, p.y+Math.round((y-p.y)/s)*s-z/2, z, z);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+// How long a flying pixel's tail is. Molten ones are kept short, and the quicker
+// anything goes the less each bit of extra speed adds.
+function tailLength(vx, vy, tail, temp){
+  const full = Math.hypot(vx, vy)*DT*SUB*tail, hot = Math.max(0, Math.min(1, (temp-0.1)*4));
+  return full*mix(0.6, 0.5, hot)/(1 + full/mix(900, 400, hot));
+}
+// Draws a tail back from the head along a path (x, y, heat; newest last), tapering
+// to nothing at exactly the length asked for.
+function drawTail(path, skip, hx, hy, length, style){
+  const last = path.length/3 - (skip ? 2 : 1); let have = 0, x = hx, y = hy;
+  for (let k=last;k>=0 && have<length;k--){ have += Math.hypot(path[k*3]-x, path[k*3+1]-y); x = path[k*3]; y = path[k*3+1]; }
+  length = Math.min(length, have); if (length < 0.5) return;
+  let gone = 0; x = hx; y = hy;
+  for (let k=last;k>=0 && gone<length-0.01;k--){
+    const dx = path[k*3]-x, dy = path[k*3+1]-y, d = Math.hypot(dx, dy); if (d < 1e-6) continue;
+    const use = Math.min(d, length-gone), bits = Math.ceil(use*6/length);
+    for (let b=0;b<bits;b++){
+      const i = b/bits*use/d, j = (b+1)/bits*use/d;
+      style(1-(gone+(b+0.5)/bits*use)/length, path[k*3+2]);
+      ctx.beginPath(); ctx.moveTo(x+dx*i, y+dy*i); ctx.lineTo(x+dx*j, y+dy*j); ctx.stroke();
+    }
+    gone += use; x += dx*use/d; y += dy*use/d;
+  }
+}
+function drawSparks(ez){
+  for (const q of sparks){
+    const f = 1-q.age/q.life, s = Math.max(q.s*(0.45+0.55*f), 1/ez);
+    ctx.fillStyle = q.c || heatCss[heatOf(q.heat*(0.25+0.75*f))]; ctx.globalAlpha = q.gas ? f*0.8 : Math.min(1, f*2.2);
+    ctx.fillRect(q.x-s/2, q.y-s/2, s, s);
+  }
+  // a big crash sets off dozens of little ones: only the brightest few get a glow
+  if (!calm && blasts.length){
+    ctx.globalCompositeOperation = 'lighter';
+    for (const b of [...blasts].sort((a,b) => b.R-a.R).slice(0, 3)) glow([255,190,120], b.x, b.y, b.R, (1-b.age/b.life)*0.45*b.k);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---- the star itself
+const starCell = most => PX*Math.max(1, Math.ceil(1.4/(PX*effZoom())), Math.ceil(sun.r/PX/most));
+const starSprite = makeSprite(8, 8);
+let starImg = null, star32 = null;
+function sizeStarSprite(half){
+  const w = half*2+1;
+  if (starSprite.w === w) return;
+  starSprite.c.width = starSprite.c.height = starSprite.w = w;
+  starImg = starSprite.x.createImageData(w, w); star32 = new Uint32Array(starImg.data.buffer);
+}
+function paintStar(){
+  const cell = starCell(64), tick = Math.floor(frame/5), key = starKind + tick + ':' + cell;
+  if (starSprite.key === key) return;
+  starSprite.key = key; starSprite.cell = cell;
+  const t = tick/12, R = Math.max(1.3, sun.r/cell), half = Math.ceil(R*(1.12+sun.lick*2.2)+2), w = half*2+1;
+  sizeStarSprite(half);
+  const ramp = sun.ramp.map(rgbOf), g = sun.grain*2.2*Math.min(1, 22/R), breathe = 1 + (sun.wobble||0)*0.3*Math.sin(t*0.9);
+  const lf = Math.max(2.4, Math.min(R*0.24, 14)); // flames keep their real size, so giants get many small ones
+  for (let y=-half;y<=half;y++) for (let x=-half;x<=half;x++){
+    const o = (y+half)*w+x+half, d = Math.hypot(x, y), a = Math.atan2(y, x);
+    // rim: slow lopsided swelling on giants, licking flames, and a flickering jagged edge
+    const ca = Math.cos(a)*2, sa = Math.sin(a)*2;
+    let edge = R*breathe;
+    if (sun.wobble) edge *= 1 + sun.wobble*(noise(ca*0.9+9+t*0.12, sa*0.9+5) - 0.5)*1.5;
+    const flame = Math.max(0, noise(ca*lf+t*0.5, sa*lf+40-t*0.35) - 0.5)*2;
+    const tip = edge + Math.min(R, 15)*sun.lick*flame*2.4 + (sun.lick ? (hash(x, y, 0)-0.5)*2.4*Math.min(1, R/9) : 0);
+    if (d > tip || (d > tip-1.4 && sun.lick && hash(x, y, tick) < 0.45)){ star32[o] = 0; continue; }
+    // wrap the surface pattern round a turning ball
+    const e = Math.min(0.999, d/Math.max(1, edge)), z = Math.sqrt(1-e*e);
+    const lon = Math.atan2(x/edge, Math.max(0.05, z)) + t*sun.spin, lat = Math.asin(Math.max(-1, Math.min(1, y/edge)));
+    const u = lon*R*g*0.55, v = lat*R*g*0.55;
+    let h = sunBands(u, v, t);
+    h = h*0.62 + 0.40*z + 0.06 + sun.flare*0.25;
+    if (sun.spots) h -= 0.42*Math.min(1, z*2.2)*Math.max(0, Math.min(1, (noise(u*0.45+70, v*0.6+20) - 1 + sun.spots*0.62)*7));
+    if (d > edge) h = 0.18 + flame*0.35;
+    h += (hash(x, y, 1)-0.5)*0.16;
+    const k = Math.max(0, Math.min(4, Math.floor((1-h)*5))), c = ramp[k];
+    star32[o] = pack(c[0], c[1], c[2]);
+  }
+  starSprite.x.putImageData(starImg, 0, 0);
+}
+function sunBands(u, v, t){
+  if (starKind === 'brown') return noise(u*0.5 + noise(u, v)*0.8, v*3.4)*0.9;     // cloud belts, like Jupiter's
+  const q = noise(u + t*0.10, v - t*0.07)*0.65 + noise(u*2.3 - t*0.2, v*2.3 + 31)*0.35;
+  return Math.min(1, Math.max(0, (q-0.2)*1.55));
+}
+
+// The hole, seen from above its disc. Inner gas laps faster than outer gas, and
+// the side swinging toward us is brighter, as in the real telescope images.
+function paintHole(){
+  const cell = starCell(20), tick = Math.floor(frame/2), key = 'hole' + tick + ':' + cell;
+  if (starSprite.key === key) return;
+  starSprite.key = key; starSprite.cell = cell;
+  const R = Math.max(1.3, sun.r/cell), half = Math.ceil(R*5), w = half*2+1, ramp = sun.ramp.map(rgbOf), t = frame/60;
+  sizeStarSprite(half);
+  for (let y=-half;y<=half;y++) for (let x=-half;x<=half;x++){
+    const o = (y+half)*w+x+half, q = Math.hypot(x, y)/R;
+    if (q < 1.0){ star32[o] = pack(0,0,0); continue; }
+    const a = Math.atan2(y, x), beam = 1 + 0.5*Math.cos(a-2.4);
+    if (q < 1.22){ const c = ramp[beam > 1.05 ? 0 : 1]; star32[o] = pack(c[0]*Math.min(1,beam), c[1]*Math.min(1,beam*0.96), c[2]*Math.min(1,beam*0.9)); continue; }
+    if (q < 1.55 || q > 5){ star32[o] = q < 1.55 ? pack(6,2,2) : 0; continue; }
+    // each ring orbits at its own speed; two copies cross-fade so the
+    // streaks stay stretched into arcs instead of winding up into noise
+    const lap = 6*Math.pow(q, -1.5), P = 2.6, p1 = (t/P)%1, p2 = (t/P+0.5)%1, w1 = 1-Math.abs(p1*2-1);
+    const at = (ph, o) => { const th = a - lap*(ph-0.5)*P - lap*o*0.02 - t*0.9, k = 1.5+q*0.55; return noise(Math.cos(th)*k + q*2.6 + o, Math.sin(th)*k + q*1.1 + o); };
+    const streak = at(p1, 8)*w1 + at(p2, 31)*(1-w1), fine = hash(x, y, 3);
+    const fall = Math.min(1, (q-1.5)*2.6)*Math.pow((5-q)/3.4, 1.25);
+    const h = (Math.max(0, streak-0.12)*1.5+fine*0.14)*fall*beam*(1+sun.flare*0.7+Math.min(0.35, sun.fed/3000));
+    if (h < 0.13 + 0.06*((x+y)&1)){ star32[o] = 0; continue; }
+    const c = ramp[Math.max(0, Math.min(4, Math.floor((1-h*1.15)*5)))], f = Math.min(1, 0.45+h);
+    star32[o] = pack(c[0]*f, c[1]*f, c[2]*f);
+  }
+  starSprite.x.putImageData(starImg, 0, 0);
+}
+
+function drawStar(t){
+  const pulse = calm ? 1 : 1 + Math.sin(t*1.6)*0.05, at = sun.twin || [sun], R = Math.max(sun.r, 2.6/effZoom());
+  ctx.globalCompositeOperation = 'lighter';
+  for (const q of at) glow(sun.glow, q.x, q.y, R*sun.halo*pulse + 10, sun.glowA*(1+sun.flare*0.6));
+  if (sun.wind){
+    // gas driven off by the light itself, streaming outward
+    for (let k=0;k<sun.wind;k++){
+      const s = NOISE[k*13], f = (NOISE[k*29+5] + (frame+beat)*(0.0035+0.003*s)) % 1, a = k*2.39996 + s, d = R*(1.02 + f*2.6), len = Math.max(PX, 1.4/effZoom())*(1+f*4);
+      ctx.fillStyle = `rgb(${sun.glow})`; ctx.globalAlpha = (1-f)*0.55;
+      ctx.save(); ctx.translate(sun.x+Math.cos(a)*d, sun.y+Math.sin(a)*d); ctx.rotate(a); ctx.fillRect(0, -len*0.1, len, Math.max(PX*0.6, 0.9/effZoom())); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (sun.beams){
+    const A = beamAngle(beat);
+    for (const side of [0, Math.PI]){
+      const c = Math.cos(A+side), s = Math.sin(A+side);
+      for (let k=0;k<46;k++){ // blocky cone that widens and fades with distance
+        const d = R + k*13*SPACE, w = 5*SPACE + d*0.17, f = 1-k/46;
+        ctx.save(); ctx.translate(sun.x+c*d, sun.y+s*d); ctx.rotate(A+side);
+        ctx.fillStyle = `rgb(${sun.glow})`; ctx.globalAlpha = f*f*0.34; ctx.fillRect(0, -w/2, 13*SPACE, w);
+        ctx.globalAlpha = f*f*0.5; ctx.fillRect(0, -w/6, 13*SPACE, w/3); ctx.restore();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  if (sun.hole) paintHole(); else paintStar();
+  const s = starSprite.w*starSprite.cell;
+  for (const q of at) ctx.drawImage(starSprite.c, q.x-s/2, q.y-s/2, s, s);
+}
+
+// Light passing a very heavy star bends, so the sky behind it is pushed outward
+// into a ring. Standard point-lens formula, applied to every background star.
+function drawSky(t, ez){
+  // drawn before the camera is applied: a slow drift as you pan is all the depth it needs
+  const hx = W/2+(sun.x-camCenter.x)*ez, hy = H/2+(sun.y-camCenter.y)*ez, lens = sun.lens ? sun.lens*sun.r/sun.r0*ez : 0, lim = lens*7;
+  const n = Math.min(stars.length, Math.round(W*H/5200)), wrap = (v, m) => ((v % m) + m) % m;
+  for (let j=0;j<n;j++){
+    const s = stars[j], on = Math.sin(t*s.speed + s.phase) > (s.bright ? -0.7 : 0.45);
+    if (!on && !s.bright) continue;
+    ctx.fillStyle = s.bright ? '#ffffff' : '#aab2e0';
+    const x = wrap(s.x*W + hx*0.03, W), y = wrap(s.y*H + hy*0.03, H);
+    if (lens > 3){
+      const dx = x-hx, dy = y-hy, r = Math.hypot(dx, dy) || 1;
+      if (r < lim){
+        const q = (r + Math.sqrt(r*r + 4*lens*lens))/2, b = Math.min(1, (lim-r)/(lim*0.3));
+        const d = r + (q-r)*b, k = Math.min(5, 1 + (d/r-1)*1.5);
+        ctx.save(); ctx.translate(hx+dx/r*d, hy+dy/r*d); ctx.rotate(Math.atan2(dy, dx)+Math.PI/2);
+        ctx.fillRect(-s.s*k/2, -s.s/2, s.s*k, s.s); ctx.restore(); continue;
+      }
+    }
+    ctx.fillRect(x, y, s.s, s.s);
+  }
+}
+
+// text at a world point, sized in screen pixels (browsers cap how big a font may
+// be, which far-out zooms would run into)
+function label(text, x, y, size, base){
+  const ez = effZoom();
+  ctx.save(); ctx.translate(x, y); ctx.scale(1/ez, 1/ez);
+  ctx.font = size + 'px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = base; ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+
+// A faint ruler from the star's centre out to the right. One AU is Earth's
+// distance from the Sun, so it is Earth's distance in the solar system scene.
+function drawRuler(ez){
+  const px = AU*ez, left = camCenter.x-W/2/ez, right = Math.min(sun.x+MAP_EDGE, camCenter.x+W/2/ez), one = 1/ez;
+  if (right < sun.x || Math.abs(sun.y-camCenter.y) > H/2/ez + 30/ez) return;
+  const step = [0.1,0.2,0.5,1,2,5].find(n => n*px >= 56) || 10;            // labels far enough apart to read at this zoom
+  const small = step/(String(step).includes('2') ? 4 : 5);
+  ctx.fillStyle = '#c9cdea';
+  const from = Math.max(sun.x, left);
+  ctx.globalAlpha = 0.13; ctx.fillRect(from, sun.y-one/2, right-from, one);
+  // the stretch where a planet can keep liquid water is picked out in faint blue
+  const { evap, frost } = sun.zone, b0 = Math.max(from, sun.x+evap*sun.far), b1 = Math.min(right, sun.x+frost*sun.far);
+  if (b1 > b0){ ctx.fillStyle = '#5fb2ff'; ctx.globalAlpha = 0.34; ctx.fillRect(b0, sun.y-one, b1-b0, 2*one); ctx.fillStyle = '#c9cdea'; ctx.globalAlpha = 0.13; }
+  if (small*px >= 7) for (let k=Math.max(1, Math.ceil((from-sun.x)/AU/small)); sun.x+k*small*AU <= right; k++) ctx.fillRect(sun.x+k*small*AU-one/2, sun.y-2.5*one, one, 5*one);
+  for (let k=Math.max(1, Math.ceil((from-sun.x)/AU/step)); k*step <= 30 && sun.x+k*step*AU <= right+20*one; k++){
+    const x = sun.x+k*step*AU;
+    ctx.globalAlpha = 0.26; const end = k*step === 30 ? 9 : 5; ctx.fillRect(x-one, sun.y-end*one, 2*one, 2*end*one);
+    ctx.globalAlpha = 0.34; label(+(k*step).toFixed(1) + ' AU', x, sun.y+8*one, 13, 'top');
+  }
+  ctx.globalAlpha = 1;
+}
+
+const t0 = performance.now();
+function draw(now){
+  ride();
+  const off = Math.hypot(camCenter.x-sun.x, camCenter.y-sun.y);
+  if (off > MAP_EDGE*1.1){ camCenter.x = sun.x+(camCenter.x-sun.x)*MAP_EDGE*1.1/off; camCenter.y = sun.y+(camCenter.y-sun.y)*MAP_EDGE*1.1/off; }
+  const t = (now - t0) / 1000, ez = effZoom();
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle = '#03040a';
+  ctx.fillRect(0,0,W,H);
+  drawSky(t, ez);
+  ctx.translate(W/2, H/2); ctx.scale(ez, ez); ctx.translate(-camCenter.x, -camCenter.y);
+  ctx.imageSmoothingEnabled = false;
+  drawRuler(ez);
+  drawStar(t);
+  drawRings(ez);
+  drawBodies(ez);
+  drawMoonNames(ez);
+  drawSparks(ez);
+
+  const named = [];
+  for (const p of [...planets.values()].sort((a,b) => b.a.m-a.a.m)) if (p.shown > 0 && !p.lost){
+    let m = 0, x = 0, y = 0;
+    for (const q of pixels) if (q.clumpId === p.id){ m += q.mass; x += q.x*q.mass; y += q.y*q.mass; }
+    if (!m) continue;
+    x /= m; y /= m;
+    if (named.some(q => Math.abs(q.x-x)*ez < 48 && Math.abs(q.y-y)*ez < 34)) continue;   // no room for its label: it is in the list anyway
+    named.push({ x, y });
+    const R = bodyRadius(m/PIXEL_MASS) + 6/ez, a = Math.min(1, p.shown/40), pop = Math.max(0, (p.shown-150)/20);
+    ctx.globalAlpha = a; ctx.strokeStyle = ctx.fillStyle = '#ffc845'; ctx.lineWidth = 1.5/ez;
+    const s = R*(1+pop*1.2), c = s*0.45;            // four corner brackets closing in on it
+    for (const [u, v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ ctx.beginPath(); ctx.moveTo(x+u*s, y+v*(s-c)); ctx.lineTo(x+u*s, y+v*s); ctx.lineTo(x+u*(s-c), y+v*s); ctx.stroke(); }
+    label(p.name, x, y-s-4/ez, 13, 'bottom'); ctx.globalAlpha = 1;
+  }
+  if (flipShown > 0 && !tapPreview) orbitArrows(Math.max(sun.edge*1.5, sun.view*0.45), ez, Math.min(1, flipShown/40)*0.9);
+  if (moonShown && moonShown.left > 0){
+    const h = clumpInfo().get(moonShown.host);
+    if (h) orbitArrows(moonShown.a, ez, Math.min(1, moonShown.left/40)*0.7, h);
+  }
+  if (tapPreview){
+    // the orbit a tap here would create, which way round, and the body's real size
+    const at = aimed(tapPreview);
+    if (launch < 1) fallPath(at, ez); else {
+      const dx = at.x-sun.x, dy = at.y-sun.y, r = Math.hypot(dx, dy), e = leanAt(r), k = Math.abs(e);
+      orbitArrows(r, ez, 0.6, sun, k, Math.atan2(dy, dx) - spin*Math.sign(e)*Math.acos(-k));
+    }
+    ctx.fillStyle = iceMode ? '#cdeafc' : '#eef0fb'; ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.arc(at.x, at.y, Math.max(2/ez, bodyRadius(unitsFor(tapScale()))), 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+// where something launched slowly from here would go, up to one lap or the star
+function fallPath(at, ez){
+  let x = at.x-sun.x, y = at.y-sun.y, r = Math.hypot(x, y) || 1, v = launchSpeed(r), vx = -y/r*v, vy = x/r*v, run = 0, turned = 0;
+  const s = 2/ez; ctx.fillStyle = '#eef0fb'; ctx.globalAlpha = 0.45;
+  let when = clock();
+  for (let k=0;k<4000 && turned < 6.283 && nearStar(sun.x+x, sun.y+y).r > sun.r;k++){
+    const t = 0.012*r/idealCircularSpeedAt(r), ox = x, oy = y, g = starPull(sun.x+x, sun.y+y);
+    placeTwins(when += t/(DT*SUB));
+    vx += g[0]*t; vy += g[1]*t; x += vx*t; y += vy*t; r = Math.hypot(x, y);
+    run += Math.hypot(x-ox, y-oy); turned += Math.abs(ox*y-oy*x)/(r*r);
+    if (run > 9/ez){ run = 0; ctx.fillRect(sun.x+x-s/2, sun.y+y-s/2, s, s); }
+  }
+  placeTwins(steps+fine); ctx.globalAlpha = 1;
+}
+// a dotted ring with chevrons travelling the way the next body will go
+function orbitArrows(mid, ez, alpha, c = sun, e = 0, peri = 0){   // e, peri: how stretched, and which way the nearest point lies
+  const far = a => mid*(1-e*e)/(1+e*Math.cos(a-peri)); let r = mid;
+  ctx.fillStyle = '#eef0fb';
+  const chev = r*ez > 45 ? 6 : 3; // fewer arrows on a small ring
+  const s = 2/ez, n = Math.max(12, Math.min(160, Math.round(r*6.283/(9/ez))));
+  ctx.globalAlpha = alpha*0.55;
+  for (let k=0;k<n;k++){ const a = k/n*6.283; r = far(a); ctx.fillRect(c.x+Math.cos(a)*r-s/2, c.y+Math.sin(a)*r-s/2, s, s); }
+  ctx.globalAlpha = alpha;
+  for (let k=0;k<chev;k++){
+    const a = k/chev*6.283 + ticks*0.02*spin, u = 2.6/ez; r = far(a);
+    ctx.save(); ctx.translate(c.x+Math.cos(a)*r, c.y+Math.sin(a)*r); ctx.rotate(a + spin*(Math.PI/2 - Math.atan2(e*Math.sin((a-peri)*spin), 1+e*Math.cos(a-peri))));
+    ctx.beginPath();
+    for (const [x, y] of [[3,0],[-2,-3.4],[-2,-1.4],[-0.4,0],[-2,1.4],[-2,3.4]]) ctx.lineTo(x*u, y*u);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// The picture falls between two small moves, so everything is drawn part of the
+// way from one to the next and then put back.
+function show(now){
+  fine = (part-1+owed)/SUB;
+  for (const p of pixels){ p.keepx = p.x; p.keepy = p.y; p.x = p.wx + (p.x-p.wx)*owed; p.y = p.wy + (p.y-p.wy)*owed; }
+  placeTwins(steps+fine);
+  draw(now);
+  placeTwins(clock());
+  for (const p of pixels){ p.x = p.keepx; p.y = p.keepy; }
+}
+// the calendar: how many times Earth would have gone round since this scene began
+let yearText = '';
+function paintYears(){
+  const y = calendar(steps+fine), n = sun.lapse > 1 ? 1 : pace < 0.1 ? 3 : 2, text = y.toLocaleString('en', { minimumFractionDigits: n, maximumFractionDigits: n });
+  if (text !== yearText) document.getElementById('years').textContent = yearText = text;
+}
+
+let last = 0, ticks = 0;
+function loop(now){
+  // go by the real time since the last frame, so a year lasts as long on a slow phone
+  let k = last ? Math.min(3, (now-last)/16.667) : 1;
+  if (Math.abs(k-1) < 0.1) k = 1;
+  last = now; ticks++;
+  if (flipShown) flipShown--;
+  if (moonShown) moonShown.left--;
+  for (const p of planets.values()) if (p.shown) p.shown--;
+  if (ticks%12 === 0) paintBoard();
+  if (!paused) advance(k*pace);
+  if (zoomHeld) zoomBy(zoomHeld > 0 ? 1.03 : 1/1.03);
+  glide();
+  show(now);
+  paintYears();
+  requestAnimationFrame(loop);
+}
+stepRate = EARTH.year/(YEAR_SECONDS*60);
+reset();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
