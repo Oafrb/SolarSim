@@ -1,17 +1,28 @@
-# Gravity Garden
+# Solar Sim
 
-A pixel-art solar system sandbox that runs in the browser.
+Can you build your way to galactic stability?
+
+A pixel-art solar system game that runs in the browser.
 
 **Play: https://oafrb.github.io/SolarSim/**
 
-![Two giant planets colliding](preview.png)
+![The opening screen](preview.png)
 
-## How to play
+## Play
 
-- Tap the sky to drop something into orbit. Drag to look around, pinch or scroll to zoom.
-- **Build** opens the options: rock, Earth, Jupiter, moon, ice, launch speed, orbit direction, star type and ready-made scenes.
-- The planet icon in the top corner lists your planets. Tap one to follow it.
-- One Earth year lasts 20 seconds.
+- Pixels drip in, a couple a second, and each tap spends one.
+- Tap the sky to put a rock into orbit. Tap on or beside it to make it grow.
+- At 12 pixels, once it has cooled and settled, it becomes a planet. New planets pay pixels and unlock tools.
+- Hold enough planets steady at once to open the next star. There are 13, from the Sun to a black hole.
+- Red on the ruler is too close to the star. Blue is where water stays liquid.
+
+Progress and settings are kept in your own browser and nowhere else.
+
+## Sandbox
+
+Everything unlocked, no prices: any star, ready-made scenes, moons, ice and launch speeds.
+
+One Earth year lasts 20 seconds in both.
 
 ## Running it yourself
 

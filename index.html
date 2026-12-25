@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Gravity Garden</title>
-<meta name="description" content="A pixel-art solar system sandbox. Drop rocks, Earths, Jupiters and ice into orbit, add moons, swap the star, and watch worlds collide, melt and cool.">
+<title>Solar Sim</title>
+<meta name="description" content="Can you build your way to galactic stability? Grow planets one pixel at a time and hold 13 stars steady, or play freely in the sandbox.">
 <meta name="theme-color" content="#03040a">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Gravity Garden">
-<meta property="og:description" content="A pixel-art solar system sandbox. Drop rocks, Earths, Jupiters and ice into orbit, add moons, swap the star, and watch worlds collide, melt and cool.">
+<meta property="og:title" content="Solar Sim">
+<meta property="og:description" content="Can you build your way to galactic stability? Grow planets one pixel at a time and hold 13 stars steady, or play freely in the sandbox.">
 <meta property="og:url" content="https://oafrb.github.io/SolarSim/">
 <meta property="og:image" content="https://oafrb.github.io/SolarSim/preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -71,7 +71,7 @@
   /* the real list lies unseen over its label; at 16px a phone won't zoom the page when it opens */
   .pick select{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none;}
   .pick option,.pick optgroup{background:#1b1740;color:#eef0fb;}
-  #countLabel{margin-left:auto;padding-right:6px;font-size:12px;opacity:.6;white-space:nowrap;}
+  #countLabel,#rateLabel{padding-right:6px;font-size:12px;opacity:.6;white-space:nowrap;}
   .panel #resetBtn{display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;}
   #flipBtn svg{transition:transform .2s;}
   #flipBtn:not(.back) svg{transform:scaleX(-1);}
@@ -104,6 +104,59 @@
   .card dd{margin:0;padding-right:8px;color:var(--lit);white-space:nowrap;}
   .clock{height:36px;margin:0;padding:0 6px;display:flex;align-items:center;gap:6px;white-space:nowrap;}
   .clock b{font-weight:400;color:var(--lit);}
+  .more .menuKey{width:36px;height:36px;flex:none;}
+  .count{flex:1 1 0;min-width:0;height:36px;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:flex-end;}   /* with no room for the count it wraps out of sight */
+  .count::before{content:"";width:1px;height:36px;}
+  .count span{height:36px;line-height:36px;}
+  .panel #resetBtn{flex:none;}
+  /* the game: the same controls, with prices, locks and a purse */
+  body[data-mode=play] .free,body:not([data-mode=play]) .game{display:none!important;}
+  body.in-menu .top,body.in-menu .panel{visibility:hidden;}
+  .bar div[hidden]{display:none;} #timeKeys[hidden] + div{margin-left:auto;}
+  #stock{font-weight:400;color:var(--sun);min-width:1ch;}
+  .keys small{display:none;font-size:11px;color:var(--sun);}
+  body[data-mode=play] .keys button{height:58px;grid-template-rows:22px 14px 12px;}
+  body[data-mode=play] .keys small{display:block;}
+  body[data-mode=play] .keys button.dear small{opacity:.45;}
+  .panel .keys button:disabled{cursor:default;background:none;color:inherit;}
+  .keys button:disabled>*{opacity:.28;filter:grayscale(1);}
+  .keys button:disabled small{opacity:.5;}
+  .keys .i-lock{display:none;} .keys button:disabled .i-lock{display:block;}
+  .keys button:disabled .cost{display:none;}
+  #stageName{padding:0 8px;opacity:.7;white-space:nowrap;}
+  .panel #nextKey{height:36px;padding:0 10px;color:var(--sun);white-space:nowrap;}
+  .panel [hidden]{display:none!important;}
+  .toast{position:absolute;left:0;bottom:calc(100% + 6px);display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 9px;background:rgb(13 12 34/.86);clip-path:var(--notch);color:#fff;animation:rise .12s steps(3);}
+  .tray:not([hidden]) ~ .toast{display:none;}
+  .chapter{position:fixed;z-index:5;left:0;right:0;top:15%;text-align:center;pointer-events:none;color:#fff;font:400 17px/1.3 "Pixelify Sans",ui-monospace,monospace;text-shadow:0 0 6px #03040a,0 0 3px #03040a;animation:chapter 3.6s both;}
+  .chapter b{display:block;font-weight:400;font-size:36px;line-height:1.15;color:var(--sun-hi);}
+  .chapter[hidden],.won[hidden],.menu[hidden],.menu [hidden]{display:none;}
+  @keyframes chapter{0%{opacity:0;transform:translateY(8px)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
+  .won,.menu{font:400 17px/1.35 "Pixelify Sans",ui-monospace,monospace;color:#eef0fb;text-align:center;user-select:none;-webkit-user-select:none;}
+  .won{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(58px + var(--safe-bottom));width:min(320px,calc(100vw - 24px));padding:16px 14px 12px;background:rgb(13 12 34/.92);clip-path:var(--notch);}
+  .won h2{margin:0;font-weight:400;font-size:26px;line-height:1.15;color:var(--sun-hi);}
+  .pips{display:flex;justify-content:center;gap:6px;margin:12px 0 14px;}
+  .pips i{width:10px;height:10px;background:var(--c);opacity:.2;} .pips i.done{opacity:1;} .pips i.now{box-shadow:0 0 0 2px #0d0c22,0 0 0 4px var(--c);}
+  .big{display:block;width:100%;height:46px;border:0;margin:0;padding:0 14px;clip-path:var(--notch);background:rgb(36 31 82/.86);color:#eef0fb;font:400 18px/1 "Pixelify Sans",ui-monospace,monospace;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  .big:active{background:rgb(70 61 140);}
+  .big.main{background:var(--sun);color:#2b1503;} .big.main:active{background:var(--sun-hi);}
+  .big.bare{height:40px;margin-top:4px;background:none;opacity:.75;font-size:16px;}
+  .big:focus-visible{outline:2px solid var(--sun-hi);outline-offset:-5px;} .big.main:focus-visible{outline-color:#2b1503;}
+  /* the opening: the sky plays behind it */
+  .menu{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 20px max(9vh,calc(24px + var(--safe-bottom)));text-shadow:0 0 8px #03040a,0 0 3px #03040a;}
+  body:not([data-mode=menu]) .menu{background:rgb(3 4 10/.74);}
+  .menu h1{margin:0;font-weight:400;font-size:19px;line-height:1.2;}
+  .menu h1 b{display:block;font-weight:400;font-size:clamp(50px,16vw,68px);line-height:1;color:var(--sun-hi);}
+  .menu p{margin:10px 0 26px;max-width:30ch;text-wrap:balance;color:rgb(226 229 246/.86);}
+  .menu nav,.menu form{width:min(230px,100%);display:grid;gap:8px;text-shadow:none;}
+  .menu form{margin:0;}
+  .big[role=switch]{display:flex;align-items:center;justify-content:space-between;font-size:17px;}
+  .big[role=switch]::after{content:"Off";opacity:.55;} .big[role=switch][aria-checked=true]::after{content:"On";opacity:1;color:var(--sun);}
+  .menu.opening h1,.menu.opening p,.menu.opening nav{animation:dawn .9s both;} .menu.opening h1{animation-delay:.7s;} .menu.opening p{animation-delay:1.2s;} .menu.opening nav{animation-delay:1.6s;}
+  @keyframes dawn{from{opacity:0;transform:translateY(10px)}}
+  @media(max-width:400px){body[data-mode=play] #buildBtn.extra .word{display:none}}
+  @media(max-width:374px){body[data-mode=play] #buildBtn.timed .word,#resetBtn span{display:none}}
+  @media(max-height:520px){.chapter{top:6%}.menu{align-items:flex-end;justify-content:center;text-align:left;padding:16px max(7vw,env(safe-area-inset-right,0px)) 16px 45vw}.menu h1,.menu p{width:min(300px,100%)}.menu nav,.menu form{width:min(300px,100%)}.menu p{margin:6px 0 14px;max-width:none}.menu h1 b{font-size:46px}.menu .big{height:42px}.won{bottom:58px;left:auto;right:8px;transform:none}}
   @media(max-width:350px){.bar{gap:4px}.bar div button{width:34px}.panel #buildBtn{padding:0 8px 0 6px;gap:5px}#buildBtn.extra .word{display:none}.panel .keys button{font-size:11px}}
   @media(max-height:520px){.panel{margin-right:0;max-width:390px}}
 </style>
@@ -118,7 +171,7 @@
 <p class="say" id="say" aria-live="polite"></p>
 <div class="panel" id="panel">
   <div class="bar">
-    <button type="button" id="buildBtn" data-kind="rock" aria-expanded="false" aria-controls="tray"><span class="now"><i data-icon="rock"></i><i data-icon="earth"></i><i data-icon="planet"></i><i data-icon="ice"></i></span><span class="word">Build</span><b id="buildSpeed"></b></button>
+    <button type="button" id="buildBtn" data-kind="rock" aria-expanded="false" aria-controls="tray"><span class="now"><i data-icon="rock"></i><i data-icon="earth"></i><i data-icon="planet"></i><i data-icon="ice"></i></span><span class="word">Build</span><b id="stock" class="game">0</b><b id="buildSpeed"></b></button>
     <div role="group" aria-label="Time" id="timeKeys">
       <button type="button" id="slowBtn" aria-pressed="false" aria-label="Slow down to 0.5 times">0.5x</button>
       <button type="button" id="pauseBtn" aria-label="Pause"><i data-icon="pause"></i><i data-icon="play"></i></button>
@@ -132,35 +185,63 @@
   </div>
   <div class="tray" id="tray" role="group" aria-label="Build" hidden>
     <div class="keys">
-      <button type="button" id="rockBtn" aria-pressed="true"><i data-icon="rock"></i>Rock</button>
-      <button type="button" id="earthBtn" aria-pressed="false"><i data-icon="earth"></i>Earth</button>
-      <button type="button" id="jupiterBtn" aria-pressed="false"><i data-icon="planet"></i>Jupiter</button>
-      <button type="button" id="moonBtn" aria-label="Add a moon"><i data-icon="moon"></i>Moon</button>
-      <button type="button" id="iceBtn" aria-pressed="false"><i data-icon="ice"></i>Ice</button>
-      <button type="button" id="launchBtn" aria-pressed="false" aria-label="Launch speed, now 1 times. Tap for 2 times"><b>1x</b>Launch</button>
-      <button type="button" id="flipBtn" aria-label="Flip orbit. Next one goes anticlockwise"><i data-icon="orbit"></i>Flip</button>
+      <button type="button" id="rockBtn" aria-pressed="true"><i data-icon="rock"></i>Rock<small><span class="cost">1</span><i data-icon="lock"></i></small></button>
+      <button type="button" id="earthBtn" aria-pressed="false"><i data-icon="earth"></i>Earth<small><span class="cost">20</span><i data-icon="lock"></i></small></button>
+      <button type="button" id="jupiterBtn" aria-pressed="false"><i data-icon="planet"></i>Jupiter<small><span class="cost">100</span><i data-icon="lock"></i></small></button>
+      <button type="button" id="moonBtn" aria-label="Add a moon"><i data-icon="moon"></i>Moon<small><span class="cost">10</span><i data-icon="lock"></i></small></button>
+      <button type="button" id="iceBtn" aria-pressed="false"><i data-icon="ice"></i>Ice<small><span class="cost"></span><i data-icon="lock"></i></small></button>
+      <button type="button" id="launchBtn" aria-pressed="false" aria-label="Launch speed, now 1 times. Tap for 2 times"><b>1x</b>Launch<small><span class="cost"></span><i data-icon="lock"></i></small></button>
+      <button type="button" id="flipBtn" aria-label="Flip orbit. Next one goes anticlockwise"><i data-icon="orbit"></i>Flip<small><span class="cost"></span><i data-icon="lock"></i></small></button>
     </div>
     <div class="more">
-      <div class="pick"><span id="starName" aria-hidden="true">Sun</span><i data-icon="tiny"></i><select id="starSelect" aria-label="Star type">
+      <button type="button" class="menuKey" id="menuBtn" aria-label="Menu"><i data-icon="menu"></i></button>
+      <span class="game" id="stageName"></span><button type="button" class="game" id="nextKey" hidden>Next star</button>
+      <div class="pick free"><span id="starName" aria-hidden="true">Sun</span><i data-icon="tiny"></i><select id="starSelect" aria-label="Star type">
         <optgroup label="Small and cool"><option value="brown">Brown dwarf</option><option value="red">Red dwarf</option><option value="orange">Orange dwarf</option></optgroup>
         <optgroup label="Sun-like and hotter"><option value="yellow" selected>Sun</option><option value="twin">Twin suns</option><option value="white">White star</option><option value="blue">Blue star</option></optgroup>
         <optgroup label="Giants"><option value="rgiant">Red giant</option><option value="bsuper">Blue supergiant</option><option value="rsuper">Red supergiant</option></optgroup>
         <optgroup label="Dead stars"><option value="wdwarf">White dwarf</option><option value="neutron">Neutron star</option><option value="hole">Black hole</option></optgroup>
       </select></div>
-      <div class="pick"><span aria-hidden="true">Scenes</span><i data-icon="tiny"></i><select id="sceneSelect" aria-label="Load a scene">
+      <div class="pick free"><span aria-hidden="true">Scenes</span><i data-icon="tiny"></i><select id="sceneSelect" aria-label="Load a scene">
         <option value="" selected>Scenes</option><option value="solar">Solar system</option><option value="asteroids">Asteroid belt</option><option value="binary">Binary star</option>
       </select></div>
-      <span id="countLabel">0 pixels</span>
-      <button type="button" id="resetBtn"><i data-icon="reset"></i>Reset</button>
+      <div class="count"><span id="countLabel" class="free">0 pixels</span><span id="rateLabel" class="game"></span></div>
+      <button type="button" id="resetBtn"><i data-icon="reset"></i><span>Reset</span></button>
     </div>
   </div>
+  <div class="toast" id="toast" hidden></div>
 </div>
+<div class="chapter" id="chapter" hidden><b></b><span></span></div>
+<section class="won" id="won" aria-label="Star complete" hidden>
+  <h2></h2>
+  <div class="pips" id="pips" aria-hidden="true"></div>
+  <button type="button" class="big main" id="nextBtn"></button>
+  <button type="button" class="big bare" id="stayBtn">Stay</button>
+</section>
+<main class="menu opening" id="menu">
+  <h1>Welcome to <b>Solar Sim</b></h1>
+  <p>Can you build your way to galactic stability?</p>
+  <nav id="menuKeys">
+    <button type="button" class="big main" id="playBtn">Play</button>
+    <button type="button" class="big" id="sandboxBtn">Sandbox</button>
+    <button type="button" class="big" id="settingsBtn">Settings</button>
+  </nav>
+  <form id="settings" aria-label="Settings" hidden>
+    <button type="button" class="big" role="switch" id="rulerSet">Ruler</button>
+    <button type="button" class="big" role="switch" id="namesSet">Name tags</button>
+    <button type="button" class="big" role="switch" id="calmSet">Calm effects</button>
+    <button type="button" class="big" id="eraseBtn">Erase progress</button>
+    <button type="button" class="big bare" id="backBtn">Back</button>
+  </form>
+</main>
 
 <script type="module">
 // --- pixel icons: one character per pixel, drawn as crisp SVG squares ---
 const ICON_INK = { o:'#ff9a3c', y:'#ffd65a', w:'#fff6cf', r:'#d9552b', b:'#6fc3f2', d:'#3a78c9', g:'#a9a4c4', k:'#6a6590', l:'#f4f1ff', c:'#a9dcf8', e:'#5fb466', h:'#c98d66', m:'#94614a', j:'#5e3b31' };
 const ICONS = {
   tiny:['lllll','.lll.','..l..'],
+  menu:['lllllll','.......','lllllll','.......','lllllll'],
+  lock:['.lll.','l...l','lllll','lllll','lllll'],
   rock:['...hhm...','.hhhmmm..','hhmhhmmj.','hhhhmmmmj','hmhhmmjmj','.mmmmmmj.','..mmjjj..'],
   ringed:['...ggg...','..ggggg..','l.ggggg.l','lllllllll','..ggggg..','...ggg...'],
   planet:['....oooo....','..oowwyyoo..','..owyyyyoo..','.oyyyyyyoor.','.rrrrrrrrrr.','.oyyyyyooor.','.ooooooooor.','..rrrrrrrr..','..ooooorrr..','....rrrr....'],
@@ -726,6 +807,7 @@ function addMoon(){
   spawnMoon(a, orbit, u, t, spin, { ice: iceMode, colors: iceMode ? ICE : MOON });
   moonShown = { host: a.id, a: orbit, left: 130 };
   updateCount();
+  return true;
 }
 
 const CLOSE = 165;         // how near a big planet must pass to really haul on a smaller one: about seven Jupiter radii
@@ -1553,6 +1635,7 @@ function survey(){
   const info = clumpInfo();
   for (const a of info.values()){ // sunlight alone keeps close-in worlds a little warm; that doesn't count as lava
     a.cool = Math.max(COOL, Math.min(0.28, warmth(lightDist(a.x, a.y))*(known.has(a.id) ? 0.5 : 1)) + 0.03);
+    if (sun.beams && Math.hypot(a.x-sun.x, a.y-sun.y) < 620*SPACE) a.cool = 0.72;   // nor does the glow a pulsar's beam keeps up
   }
   for (const p of pixels){ const a = info.get(p.clumpId); if (p.water || p.temp <= a.cool) a.solid = (a.solid||0) + p.mass; if (!(p.born > a.born)) a.born = p.born; }
   for (const id of laps.keys()) if (!info.has(id)) laps.delete(id);
@@ -1563,7 +1646,7 @@ function survey(){
     let o = laps.get(a.id);
     if (!o){ laps.set(a.id, { ang, turned: 0, lo: r, hi: r, past: [], since: clock(), held: 0 }); continue; }
     let d = ang-o.ang; if (d > Math.PI) d -= Math.PI*2; else if (d < -Math.PI) d += Math.PI*2;
-    o.ang = ang; o.turned += d; o.lo = Math.min(o.lo, r); o.hi = Math.max(o.hi, r);
+    o.solid = (a.solid||0)/a.m; o.ang = ang; o.turned += d; o.lo = Math.min(o.lo, r); o.hi = Math.max(o.hi, r);
     if (Math.abs(o.turned) >= Math.PI*2){
       o.past.push({ lo: o.lo, hi: o.hi, time: clock()-o.since }); if (o.past.length > 2) o.past.shift();
       o.turned = 0; o.lo = o.hi = r; o.since = clock();
@@ -1654,6 +1737,7 @@ let tapPreview = null; // world position of a pending single-finger touch, for t
 // Switches for what the next tap drops. They combine: a planet + ice is a frozen
 // world, a fast launch + flip is a head-on bullet. Both are true to size.
 const KINDS = { earth: { scale: 1, day: 1, belts: false }, jupiter: { scale: scaleFor(11.2), day: 0.41, belts: true } };
+let mode = 'menu';        // 'menu' (the opening sky), 'play' or 'sandbox'
 let planetKind = null;    // 'earth', 'jupiter' or null for a loose rock
 const LAUNCH = [1, 2, 5, 10, 0.1, 0.5];
 let launch = 1;           // how fast the next one sets off, against the speed of a round orbit there
@@ -1662,7 +1746,7 @@ let spin = -1;            // -1 = anticlockwise, the way our planets go; 1 = clo
 let moonShown = null;     // the new moon's ring, shown for a couple of seconds
 let flipShown = 0;        // frames left of the direction arrows after a flip
 const ICE_SCALE = 3.8;    // an ice asteroid is about eight pixels
-const tapScale = () => planetKind ? KINDS[planetKind].scale : iceMode ? ICE_SCALE : 1;
+const tapScale = () => planetKind ? KINDS[planetKind].scale : iceMode && mode !== 'play' ? ICE_SCALE : 1;
 
 function toLocal(e){
   const rect = canvas.getBoundingClientRect();
@@ -1681,7 +1765,7 @@ function leanAt(r){
   // never so far in that it crosses into somewhere it wasn't put: the melting zone, the place ice boils off, or too near a pair or a hole
   const near = sun.twin ? sun.sep*2.6 : sun.hole ? sun.edge*4.5 : iceMode && r > z.evap ? z.evap*1.002 : r > z.melt+wide ? z.melt*1.02+wide : sun.edge*1.3+wide;
   const most = Math.max(0, Math.min(1-near/r, MAP_EDGE/r-1));
-  return Math.sign(lean)*Math.min(Math.abs(lean)*(planetKind === 'jupiter' ? 0.5 : 1), most);   // giants keep nearer to round, like ours
+  return Math.sign(lean)*Math.min(Math.abs(lean)*(planetKind === 'jupiter' || mode === 'play' ? 0.5 : 1), most);   // giants keep nearer to round, like ours
 }
 // drop a body into orbit through the tapped point
 // An Earth dropped within a finger's width of 1 AU goes exactly there, so its year is a year.
@@ -1730,7 +1814,7 @@ canvas.addEventListener('pointerdown', (e) => {
   } else if (pointers.size === 1){
     panLast = loc;
     const world = screenToWorld(loc);
-    tapCandidate = { loc, world, t: performance.now() };
+    tapCandidate = { loc, world, t: performance.now(), feed: feedAt(world) };
     tapPreview = world;
   }
 });
@@ -1771,7 +1855,8 @@ function endPointer(e){
 
 canvas.addEventListener('pointerup', (e) => {
   if (tapCandidate && performance.now() - tapCandidate.t <= TAP_MAX_TIME){
-    spawnOrbitalPixel(tapCandidate.world); openBuild(false);   // clear the view to watch it go
+    if (mode !== 'play') spawnOrbitalPixel(tapCandidate.world);
+    if (mode !== 'play' || buyDrop(tapCandidate)) openBuild(false);   // clear the view to watch it go
   }
   tapCandidate = null; tapPreview = null;
   endPointer(e);
@@ -1852,7 +1937,7 @@ function paintBoard(){
     facts.forEach(([k, v], n) => { dl.children[n*2].textContent = k; dl.children[n*2+1].textContent = v; });
   }
   const alive = order.filter(p => !p.lost).length;
-  document.getElementById('planetCount').textContent = alive;
+  document.getElementById('planetCount').textContent = mode === 'play' ? alive + '/' + STAGES[level][1] : alive;
   document.getElementById('boardHandle').setAttribute('aria-label', 'Planets, ' + alive);
   document.getElementById('board').classList.toggle('fresh', order.some(p => p.shown > 0 && !p.lost));   // lights up for a moment when there is a new one
 }
@@ -1938,29 +2023,27 @@ function paintBuild(){
   buildBtn.classList.toggle('extra', launch !== 1 || (iceMode && !!planetKind));
   document.getElementById('rockBtn').setAttribute('aria-pressed', String(!planetKind));
   for (const o in KINDS) document.getElementById(o + 'Btn').setAttribute('aria-pressed', String(o === planetKind));
+  document.getElementById('iceBtn').setAttribute('aria-pressed', String(iceMode));
+  const l = document.getElementById('launchBtn'), then = LAUNCH[(LAUNCH.indexOf(launch)+1) % LAUNCH.length];
+  l.querySelector('b').textContent = launch + 'x'; l.setAttribute('aria-pressed', String(launch !== 1));
+  l.setAttribute('aria-label', 'Launch speed, now ' + launch + ' times. Tap for ' + then + ' times');
+  const f = document.getElementById('flipBtn'); f.classList.toggle('back', spin > 0);
+  f.setAttribute('aria-label', 'Flip orbit. Next one goes ' + (spin < 0 ? 'anticlockwise' : 'clockwise'));
+  paintGame();
 }
 document.getElementById('rockBtn').addEventListener('click', ()=>{ planetKind = null; paintBuild(); });
-document.getElementById('resetBtn').addEventListener('click', reset);
+document.getElementById('resetBtn').addEventListener('click', ()=> mode === 'play' ? startStar(true) : reset());
 for (const k in KINDS) document.getElementById(k + 'Btn').addEventListener('click', ()=>{ // one or the other, or tap again for neither
   planetKind = planetKind === k ? null : k; paintBuild();
 });
-document.getElementById('launchBtn').addEventListener('click', (e)=>{
-  const b = e.currentTarget, next = () => LAUNCH[(LAUNCH.indexOf(launch)+1) % LAUNCH.length];
-  launch = next(); paintBuild();
-  b.querySelector('b').textContent = launch + 'x';
-  b.setAttribute('aria-pressed', String(launch !== 1));
-  b.setAttribute('aria-label', 'Launch speed, now ' + launch + ' times. Tap for ' + next() + ' times');
+document.getElementById('launchBtn').addEventListener('click', ()=>{ launch = LAUNCH[(LAUNCH.indexOf(launch)+1) % LAUNCH.length]; paintBuild(); });
+document.getElementById('iceBtn').addEventListener('click', ()=>{ iceMode = !iceMode; paintBuild(); });
+document.getElementById('moonBtn').addEventListener('click', ()=>{
+  if (mode !== 'play') return addMoon();
+  if (stock < PRICE.moon) return refuse('moonBtn', 'Not enough pixels');
+  if (addMoon()){ stock -= PRICE.moon; paintGame(); }
 });
-document.getElementById('iceBtn').addEventListener('click', (e)=>{
-  iceMode = !iceMode; paintBuild();
-  e.currentTarget.setAttribute('aria-pressed', String(iceMode));
-});
-document.getElementById('moonBtn').addEventListener('click', addMoon);
-document.getElementById('flipBtn').addEventListener('click', (e)=>{
-  spin = -spin; flipShown = 130;
-  e.currentTarget.classList.toggle('back', spin > 0);
-  e.currentTarget.setAttribute('aria-label', 'Flip orbit. Next one goes ' + (spin < 0 ? 'anticlockwise' : 'clockwise'));
-});
+document.getElementById('flipBtn').addEventListener('click', ()=>{ spin = -spin; flipShown = 130; paintBuild(); });
 document.getElementById('starSelect').addEventListener('change', (e)=>{ setStar(e.target.value); });
 // the scene list always springs back to its title, so the same scene can be picked again
 document.getElementById('sceneSelect').addEventListener('change', (e)=>{ const v = e.target.value; e.target.value = ''; if (v){ loadPreset(v); openBuild(false); } });
@@ -1969,7 +2052,8 @@ document.getElementById('sceneSelect').addEventListener('change', (e)=>{ const v
 // ---------------------------------------------------------------- drawing --
 let frame = 0;                       // simulation frames so far; drives every animation
 const beamAngle = (more = 0) => (frame+more)*0.021; // a full pulsar sweep takes about five seconds
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stillness = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let calm = stillness;
 
 const NOISE = Float32Array.from({ length: 4096 }, (_, i) => hash(i, i*0.37, 2.1));
 function noise(x, y){
@@ -2458,6 +2542,7 @@ function drawRuler(ez){
   ctx.globalAlpha = 0.13; ctx.fillRect(from, sun.y-one/2, right-from, one);
   // the stretch where a planet can keep liquid water is picked out in faint blue
   const { evap, frost } = sun.zone, b0 = Math.max(from, sun.x+evap*sun.far), b1 = Math.min(right, sun.x+frost*sun.far);
+  if (mode === 'play'){ const m0 = Math.max(from, sun.x+sun.edge), m1 = Math.min(right, sun.x+tooClose()); if (m1 > m0){ ctx.fillStyle = '#ff5a3c'; ctx.globalAlpha = 0.45; ctx.fillRect(m0, sun.y-one, m1-m0, 2*one); } }   // and where one can't last, in red
   if (b1 > b0){ ctx.fillStyle = '#5fb2ff'; ctx.globalAlpha = 0.34; ctx.fillRect(b0, sun.y-one, b1-b0, 2*one); ctx.fillStyle = '#c9cdea'; ctx.globalAlpha = 0.13; }
   if (small*px >= 7) for (let k=Math.max(1, Math.ceil((from-sun.x)/AU/small)); sun.x+k*small*AU <= right; k++) ctx.fillRect(sun.x+k*small*AU-one/2, sun.y-2.5*one, one, 5*one);
   for (let k=Math.max(1, Math.ceil((from-sun.x)/AU/step)); k*step <= 30 && sun.x+k*step*AU <= right+20*one; k++){
@@ -2480,15 +2565,16 @@ function draw(now){
   drawSky(t, ez);
   ctx.translate(W/2, H/2); ctx.scale(ez, ez); ctx.translate(-camCenter.x, -camCenter.y);
   ctx.imageSmoothingEnabled = false;
-  drawRuler(ez);
+  if (mode !== 'menu' && save.ruler) drawRuler(ez);
   drawStar(t);
   drawRings(ez);
   drawBodies(ez);
-  drawMoonNames(ez);
+  if (mode !== 'menu' && save.names) drawMoonNames(ez);
   drawSparks(ez);
+  if (mode === 'play'){ drawMarkers(ez); drawGrowing(ez); }
 
   const named = [];
-  for (const p of [...planets.values()].sort((a,b) => b.a.m-a.a.m)) if (p.shown > 0 && !p.lost){
+  for (const p of [...planets.values()].sort((a,b) => b.a.m-a.a.m)) if (mode !== 'menu' && save.names && p.shown > 0 && !p.lost){
     let m = 0, x = 0, y = 0;
     for (const q of pixels) if (q.clumpId === p.id){ m += q.mass; x += q.x*q.mass; y += q.y*q.mass; }
     if (!m) continue;
@@ -2499,19 +2585,23 @@ function draw(now){
     ctx.globalAlpha = a; ctx.strokeStyle = ctx.fillStyle = '#ffc845'; ctx.lineWidth = 1.5/ez;
     const s = R*(1+pop*1.2), c = s*0.45;            // four corner brackets closing in on it
     for (const [u, v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ ctx.beginPath(); ctx.moveTo(x+u*s, y+v*(s-c)); ctx.lineTo(x+u*s, y+v*s); ctx.lineTo(x+u*(s-c), y+v*s); ctx.stroke(); }
-    label(p.name, x, y-s-4/ez, 13, 'bottom'); ctx.globalAlpha = 1;
+    label(p.name, x, y-s-4/ez, 13, 'bottom');
+    if (mode === 'play') label('+' + BONUS, x, y+s+4/ez, 13, 'top');
+    ctx.globalAlpha = 1;
   }
   if (flipShown > 0 && !tapPreview) orbitArrows(Math.max(sun.edge*1.5, sun.view*0.45), ez, Math.min(1, flipShown/40)*0.9);
   if (moonShown && moonShown.left > 0){
     const h = clumpInfo().get(moonShown.host);
     if (h) orbitArrows(moonShown.a, ez, Math.min(1, moonShown.left/40)*0.7, h);
   }
-  if (tapPreview){
+  if (tapPreview && tapCandidate && tapCandidate.feed) drawFeed(tapCandidate.feed, ez);
+  else if (tapPreview){
     // the orbit a tap here would create, which way round, and the body's real size
     const at = aimed(tapPreview);
     if (launch < 1) fallPath(at, ez); else {
       const dx = at.x-sun.x, dy = at.y-sun.y, r = Math.hypot(dx, dy), e = leanAt(r), k = Math.abs(e);
-      orbitArrows(r, ez, 0.6, sun, k, Math.atan2(dy, dx) - spin*Math.sign(e)*Math.acos(-k));
+      const hot = mode === 'play' && r*(1-k) < tooClose();   // this one wouldn't last
+      orbitArrows(r, ez, 0.6, sun, k, Math.atan2(dy, dx) - spin*Math.sign(e)*Math.acos(-k), hot ? '#ff6a4a' : undefined);
     }
     ctx.fillStyle = iceMode ? '#cdeafc' : '#eef0fb'; ctx.globalAlpha = 0.85;
     ctx.beginPath(); ctx.arc(at.x, at.y, Math.max(2/ez, bodyRadius(unitsFor(tapScale()))), 0, Math.PI*2); ctx.fill();
@@ -2533,9 +2623,9 @@ function fallPath(at, ez){
   placeTwins(steps+fine); ctx.globalAlpha = 1;
 }
 // a dotted ring with chevrons travelling the way the next body will go
-function orbitArrows(mid, ez, alpha, c = sun, e = 0, peri = 0){   // e, peri: how stretched, and which way the nearest point lies
+function orbitArrows(mid, ez, alpha, c = sun, e = 0, peri = 0, ink = '#eef0fb'){   // e, peri: how stretched, and which way the nearest point lies
   const far = a => mid*(1-e*e)/(1+e*Math.cos(a-peri)); let r = mid;
-  ctx.fillStyle = '#eef0fb';
+  ctx.fillStyle = ink;
   const chev = r*ez > 45 ? 6 : 3; // fewer arrows on a small ring
   const s = 2/ez, n = Math.max(12, Math.min(160, Math.round(r*6.283/(9/ez))));
   ctx.globalAlpha = alpha*0.55;
@@ -2569,6 +2659,223 @@ function paintYears(){
   if (text !== yearText) document.getElementById('years').textContent = yearText = text;
 }
 
+// ---------------------------------------------------------------- the game --
+// Play is the same sky with a purse. Pixels drip in, each tap spends one, and a
+// body that grows to a planet pays out and unlocks the next tool. Hold enough
+// planets steady at once and the next star opens.
+const STAGES = [['yellow',3],['orange',3],['red',4],['brown',4],['white',5],['blue',5],['twin',5],['rgiant',6],['bsuper',6],['rsuper',7],['wdwarf',7],['neutron',8],['hole',8]];
+const UNLOCKS = [['ice','Ice',1],['moon','Moon',2],['time','Speed',3],['flip','Flip',4],['earth','Earth',6],['jupiter','Jupiter',8],['launch','Launch',10]];   // after this many planets, over the whole game
+const PRICE = { rock: 1, earth: 20, jupiter: 100, moon: 10 };
+const DRIP = 2, PURSE = 6, BONUS = 10;      // pixels a second, pixels to start a star with, and pixels for each new planet
+const menu = document.getElementById('menu'), $ = id => document.getElementById(id);
+
+// progress and settings are kept in this browser only
+const save = { stage: 0, made: 0, ruler: true, names: true, calm: false };
+try { const was = JSON.parse(localStorage.getItem('solar-sim')) || {}; for (const k in save) if (typeof was[k] === typeof save[k]) save[k] = was[k]; } catch {}
+save.stage = Math.max(0, Math.min(STAGES.length-1, Math.floor(save.stage) || 0)); save.made = Math.max(0, Math.floor(save.made) || 0);
+const keep = () => { try { localStorage.setItem('solar-sim', JSON.stringify(save)); } catch {} };
+
+// nearer than this a world melts, is pulled apart by the tide, or (round a pair of stars) can't keep a steady orbit
+const tooClose = () => Math.max(sun.zone.melt*sun.far, 200*Math.cbrt(sun.mass*sun.lapse**2), sun.twin ? sun.sep*2.4 : 0);
+
+let level = save.stage, stock = PURSE, rate = DRIP, heldFor = 0, won = false, lastFed = 0;
+const has = tool => mode !== 'play' || save.made >= UNLOCKS.find(u => u[0] === tool)[2];
+const steadyOnes = () => [...planets.values()].filter(p => !p.lost);
+
+function startStar(again){
+  const [kind, goal] = STAGES[level];
+  setStar(kind, false); reset(); fitZoom(sun.view*(sun.pair ? 0.95 : sun.dense ? 1.15 : 0.75));   // a little closer than the sandbox starts
+  stock = PURSE; heldFor = 0; lastFed = 0; $('won').hidden = $('toast').hidden = true;
+  won = !!again && won;
+  $('stageName').textContent = STARS[kind].name;
+  if (!again){
+    const c = $('chapter'); c.hidden = true; void c.offsetWidth;
+    c.firstElementChild.textContent = STARS[kind].name; c.lastElementChild.textContent = 'Hold ' + goal + ' planets'; c.hidden = false;
+  }
+  paintBuild(); paintBoard();
+}
+$('chapter').addEventListener('animationend', e => { e.currentTarget.hidden = true; });
+
+// fed pixels on their way in keep heading for the body they were meant for
+function bringHome(k){
+  let info = null;
+  for (const p of pixels) if (p.home){
+    const a = (info = info || clumpInfo()).get(p.home.id);
+    if (!a || p.clumpId === p.home.id || (p.home.left -= k) < 0){ p.home = null; continue; }
+    const dx = a.x-p.x, dy = a.y-p.y, d = Math.hypot(dx, dy) || 1, v = 1.8 + Math.min(60, d)/40, hold = Math.min(1, 0.3*k);
+    const ax = (a.vx + dx/d*v - p.vx)*hold, ay = (a.vy + dy/d*v - p.vy)*hold;
+    p.vx += ax; p.vy += ay; recoil(a, ax*p.mass, ay*p.mass);
+  }
+}
+// The body is drawn to its pixel exactly as hard as the pixel is to it. So however
+// many are fed in from one side, it stays on the orbit it was given.
+function recoil(a, mx, my){ for (const q of pixels) if (q.clumpId === a.id){ q.vx -= mx/a.m; q.vy -= my/a.m; } }
+// k frames' worth of income, payouts and progress
+function playOn(k){
+  bringHome(k);
+  const held = steadyOnes(), ids = new Set(held.map(p => p.id));
+  rate = DRIP; for (const p of held) rate += p.a.m > PIXEL_MASS*80 ? 2 : 0.5;
+  for (const m of moons.values()) if (ids.has(m.host)) rate += 0.25;
+  stock = Math.min(999, stock + rate*k/60);
+  for (const p of held) if (!p.paid){
+    p.paid = true; stock += BONUS; save.made++; keep();
+    const got = UNLOCKS.find(u => u[2] === save.made); if (got) unlocked(got);
+    paintBuild();
+  }
+  heldFor = held.length >= STAGES[level][1] ? heldFor + k : 0;
+  if (!won && heldFor > 150) win();
+  if (ticks%6 === 0) paintGame();
+}
+let toastFor = 0;
+function unlocked([tool, name]){
+  const t = $('toast'), icon = { ice:'ice', moon:'moon', flip:'orbit', earth:'earth', jupiter:'planet' }[tool], from = icon && $('tray').querySelector('.i-' + icon);
+  t.replaceChildren(...(from ? [from.cloneNode(true)] : []), name + ' unlocked'); t.hidden = false;
+  $('say').textContent = name + ' unlocked';
+  clearTimeout(toastFor); toastFor = setTimeout(()=>{ t.hidden = true; }, 3200);
+}
+function paintGame(){
+  const on = mode === 'play', n = Math.floor(stock);
+  for (const [tool] of UNLOCKS) if (tool !== 'time') $(tool + 'Btn').disabled = !has(tool);
+  $('timeKeys').hidden = !has('time'); buildBtn.classList.toggle('timed', has('time'));
+  if (!on) return;
+  if ($('stock').textContent !== String(n)) $('stock').textContent = n;
+  $('rateLabel').textContent = '+' + (+rate.toFixed(2)) + ' a second';
+  for (const k in PRICE) $(k + 'Btn').classList.toggle('dear', stock < PRICE[k]);
+  $('nextKey').hidden = !won; $('stageName').hidden = won;
+}
+
+// ---- spending: a tap on open sky starts something new; a tap on or right beside a body feeds it
+function feedAt(world){
+  if (mode !== 'play' || planetKind || launch !== 1) return 0;
+  let best = 0, near = 26/effZoom();
+  for (const a of clumpInfo().values()){
+    const d = Math.hypot(a.x-world.x, a.y-world.y) - a.R;
+    if (d < near && !a.dust && !moons.has(a.id)){ near = d; best = a.id; }
+  }
+  return best;
+}
+function buyDrop(tap){
+  const price = PRICE[planetKind || 'rock'], before = pixels.length;
+  if (stock < price){ refuse('buildBtn', 'Not enough pixels'); return false; }
+  const a = tap.feed && clumpInfo().get(tap.feed);
+  if (a){ // set down gently: it keeps pace with the body and drifts in from the side you tapped
+    let dx = tap.world.x-a.x, dy = tap.world.y-a.y, d = Math.hypot(dx, dy);
+    if (d < 0.01){ dx = 0; dy = -1; d = 1; }
+    const from = Math.max(a.R + PX*1.5, Math.min(d, a.R + 36)), v = 1.6 + (from-a.R)/40, ux = dx/d, uy = dy/d;
+    const p = spawnBody(a.x+ux*from, a.y+uy*from, a.vx-ux*v, a.vy-uy*v, 1, { ice: iceMode });
+    if (p){ p.home = { id: a.id, left: 150 }; recoil(a, -ux*v*p.mass, -uy*v*p.mass); }   // and steers itself in, so a good tap always lands
+    lastFed = a.id; updateCount();
+  } else { spawnOrbitalPixel(tap.world); lastFed = pixels.length ? pixels[pixels.length-1].clumpId : 0; }
+  if (pixels.length === before){ refuse('buildBtn', 'Space is full'); return false; }
+  stock -= price; paintGame();
+  return true;
+}
+// From far off a world is smaller than a dot of light, which is no good in a game,
+// so anything too small to see gets a marker: a few pixels, more for a planet.
+function drawMarkers(ez){
+  const top = new Map(), info = clumpInfo();
+  for (const p of pixels) if (!p.dust){ const q = top.get(p.clumpId); if (!q || p.mass > q.mass) top.set(p.clumpId, p); }
+  for (const [id, p] of top){
+    const a = info.get(id); if (!a || moons.has(id)) continue;
+    const big = planets.has(id) ? 5 : a.m > PIXEL_MASS*2.5 || id === lastFed ? 4 : 3, u = 1/ez; if (a.R*2*ez > big) continue;
+    ctx.fillStyle = p.water ? '#cdeafc' : a.heat > 0.16 ? heatCss[heatOf(a.heat)] : p.base;
+    const at = (x, y, w, h) => ctx.fillRect(a.x+x*u, a.y+y*u, w*u, h*u);
+    if (big === 5){ at(-2.5, -1.5, 5, 3); at(-1.5, -2.5, 3, 5); } else at(-big/2, -big/2, big, big);
+  }
+}
+// how far along each growing body is, in small grey figures beneath it
+function drawGrowing(ez){
+  const info = clumpInfo(), done = [];
+  ctx.fillStyle = '#c9cdea';
+  for (const a of [...info.values()].sort((p, q) => q.m-p.m)){
+    const u = a.m/PIXEL_MASS;
+    if (a.dust || moons.has(a.id) || worlds.has(a.id) || planets.has(a.id) || (u < 2.5 && a.id !== lastFed)) continue;
+    if (done.length > 7) break;
+    if (done.some(b => Math.abs(b.x-a.x)*ez < 40 && Math.abs(b.y-a.y)*ez < 14)) continue;
+    done.push(a); const o = laps.get(a.id);
+    ctx.globalAlpha = 0.62;
+    label(u < PLANET_SIZE ? Math.max(1, Math.floor(u+0.01)) + '/' + PLANET_SIZE : o && o.solid >= 0.9 ? 'settling' : 'cooling', a.x, a.y+Math.max(a.R, 2/ez)+5/ez, 12, 'top');
+  }
+  ctx.globalAlpha = 1;
+}
+function drawFeed(id, ez){
+  const a = clumpInfo().get(id); if (!a) return;
+  const s = Math.max(a.R, 2/ez) + 6/ez, c = s*0.45;
+  ctx.strokeStyle = '#eef0fb'; ctx.lineWidth = 1.5/ez; ctx.globalAlpha = 0.8;
+  for (const [u, v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ ctx.beginPath(); ctx.moveTo(a.x+u*s, a.y+v*(s-c)); ctx.lineTo(a.x+u*s, a.y+v*s); ctx.lineTo(a.x+u*(s-c), a.y+v*s); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+
+// ---- a star held: on to the next
+function win(){
+  won = true; const end = level === STAGES.length-1;
+  save.stage = end ? 0 : Math.max(save.stage, level+1); keep();
+  $('won').querySelector('h2').textContent = end ? 'Galactic stability' : STARS[STAGES[level][0]].name + ' stable';
+  $('nextBtn').textContent = end ? 'Start again' : 'Next: ' + STARS[STAGES[level+1][0]].name;
+  $('pips').replaceChildren(...STAGES.map(([kind], n) => { const i = document.createElement('i'); i.style.setProperty('--c', STARS[kind].ramp[2]); i.className = n <= level ? n === level ? 'done now' : 'done' : ''; return i; }));
+  $('nextKey').textContent = end ? 'Start again' : 'Next star';
+  $('won').hidden = false; $('toast').hidden = true; $('say').textContent = $('won').querySelector('h2').textContent;
+  openBuild(false); paintGame();
+}
+function nextStar(){ level = (level+1) % STAGES.length; won = false; openBuild(false); startStar(); }
+$('nextBtn').addEventListener('click', nextStar); $('nextKey').addEventListener('click', nextStar);
+$('stayBtn').addEventListener('click', ()=>{ $('won').hidden = true; });
+
+// ---- the opening, and moving between modes
+function showMenu(on){ menu.hidden = !on; document.body.classList.toggle('in-menu', on); if (on) showSettings(false); }
+function enter(to){
+  if (mode !== to){
+    mode = document.body.dataset.mode = to; menu.classList.remove('opening');
+    planetKind = null; iceMode = false; launch = 1; spin = -1; flipShown = 0; follow = null;
+    setPace(1, false); openBuild(false); foldBoard(true); $('won').hidden = $('chapter').hidden = $('toast').hidden = true;
+    showMenu(false);
+    if (to === 'play'){ level = save.stage; won = false; startStar(); }
+    else { setStar('yellow', false); reset(); paintBuild(); paintBoard(); }
+  }
+  showMenu(false);
+}
+$('playBtn').addEventListener('click', ()=> enter('play'));
+$('sandboxBtn').addEventListener('click', ()=> enter('sandbox'));
+$('menuBtn').addEventListener('click', ()=>{ openBuild(false); showMenu(true); });
+
+// the sky behind the title: a few worlds gather and cool while the camera draws back from the Sun
+let shot = 0, room = {};
+function opening(){
+  mode = document.body.dataset.mode = 'menu'; shot = calm ? 1e9 : 0;
+  setStar('yellow', false); reset(); mutualPull = 0.025;
+  sun.zone = { ...sun.zone, melt: sun.r*1.1, warm: sun.r*1.25, evap: sun.r*1.4 };   // they sit closer in than they safely could, so that they are big enough to see
+  const at = (name, radius, angle, wide) => { const q = BOOK.get(name); return spawnPlanetAt(radius, angle, scaleFor(wide), { colors: WORLDS[name.toLowerCase()], belts: q.belts, day: q.day, name }); };
+  at('Mars', 360, 2.4, 3); const home = at('Earth', 510, 0.5, 5); spawnMoon(home, 34, 1.2, 1, -1, { colors: MOON });
+  at('Jupiter', 760, 4.3, 11.2); at('Saturn', 1090, 1.9, 9.45);
+  for (const q of pixels) q.temp = 0.5;   // already half cooled, so their colours come through as the title appears
+  showMenu(true);
+}
+function openingShot(k){
+  shot += k;
+  if (shot > 60) for (const p of pixels) p.temp *= 1-0.012*k;   // cool them on fast-forward, so their colours come up with the title
+  const wide = H < 520, f = Math.min(1, shot/170), back = 1-(1-f)**3;
+  if (room.w !== W || room.h !== H) room = { w: W, h: H, top: menu.querySelector('h1').offsetTop };   // the Sun sits in the space above the title
+  const z = (wide ? H/1150 : Math.min(W/1240, H/2100, room.top*0.36/SUN_R))*(1 + 2.4*(1-back))/ZOOM, ez = z*ZOOM;
+  camZoom = z; camCenter = { x: sun.x + (wide ? W*0.24 : 0)/ez, y: sun.y + (wide ? 0 : H/2 - room.top*0.53)/ez };
+}
+
+// ---- settings
+function showSettings(on){ $('settings').hidden = !on; $('menuKeys').hidden = on; menu.querySelector('p').hidden = on; $('eraseBtn').textContent = 'Erase progress'; }
+function applySettings(){
+  calm = stillness || save.calm;
+  for (const k of ['ruler','names','calm']) $(k + 'Set').setAttribute('aria-checked', String(save[k]));
+}
+for (const k of ['ruler','names','calm']) $(k + 'Set').addEventListener('click', ()=>{ save[k] = !save[k]; keep(); applySettings(); });
+$('settingsBtn').addEventListener('click', ()=>{ menu.classList.remove('opening'); showSettings(true); });
+$('backBtn').addEventListener('click', ()=> showSettings(false));
+$('eraseBtn').addEventListener('click', e => { // asks once before it wipes anything
+  const b = e.currentTarget;
+  if (b.textContent !== 'Sure? Tap again'){ b.textContent = 'Sure? Tap again'; return; }
+  save.stage = save.made = level = 0; won = false; keep(); b.textContent = 'Erased';
+  if (mode === 'play') startStar();
+});
+applySettings();
+
 let last = 0, ticks = 0;
 function loop(now){
   // go by the real time since the last frame, so a year lasts as long on a slow phone
@@ -2579,15 +2886,17 @@ function loop(now){
   if (moonShown) moonShown.left--;
   for (const p of planets.values()) if (p.shown) p.shown--;
   if (ticks%12 === 0) paintBoard();
-  if (!paused) advance(k*pace);
+  const inMenu = !menu.hidden, go = mode === 'menu' ? 0.45 : paused || inMenu ? 0 : pace;
+  if (go) advance(k*go);
+  if (go && mode === 'play') playOn(k*go);
   if (zoomHeld) zoomBy(zoomHeld > 0 ? 1.03 : 1/1.03);
-  glide();
+  if (mode === 'menu') openingShot(k); else glide();
   show(now);
   paintYears();
   requestAnimationFrame(loop);
 }
 stepRate = EARTH.year/(YEAR_SECONDS*60);
-reset();
+reset(); opening();
 requestAnimationFrame(loop);
 </script>
 </body>
